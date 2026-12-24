@@ -77,9 +77,21 @@ public class QuotationDetailsActivity extends AppCompatActivity {
         setTv(R.id.tvDetails, details);
         findViewById(R.id.tvSize).setVisibility(View.GONE);
 
-        if (!imageUrl.isEmpty()) {
-            if (!imageUrl.startsWith("http"))
-                imageUrl = com.example.florra_a.network.RetrofitClient.BASE_URL + imageUrl;
+        if ((imageUrl == null || imageUrl.trim().isEmpty()) && enquiry.getProductImage() != null) {
+            imageUrl = enquiry.getProductImage().trim();
+        }
+        if (enquiry.getProductImage() != null && !enquiry.getProductImage().trim().isEmpty()) {
+            imageUrl = enquiry.getProductImage().trim();
+        }
+        if (imageUrl != null && !imageUrl.isEmpty() && !imageUrl.equals("-")) {
+            if (!imageUrl.startsWith("http")) {
+                String base = com.example.florra_a.network.RetrofitClient.BASE_URL;
+                if (imageUrl.startsWith("/") && base.endsWith("/")) {
+                    imageUrl = base.substring(0, base.length() - 1) + imageUrl;
+                } else {
+                    imageUrl = base + imageUrl;
+                }
+            }
             com.bumptech.glide.Glide.with(this)
                 .load(imageUrl)
                 .placeholder(R.drawable.img_sample_product)

@@ -50,7 +50,7 @@ class MonthlySalesSummaryView(APIView):
                     total_cost += (product.cost_price * item.quantity)
                 else:
                     # Fallback to 70% of price as cost if product not found
-                    total_cost += (item.rate * item.quantity * 0.7)
+                    total_cost += (float(item.rate) * item.quantity * 0.7)
         
         profit = float(total_revenue) - float(total_cost)
         

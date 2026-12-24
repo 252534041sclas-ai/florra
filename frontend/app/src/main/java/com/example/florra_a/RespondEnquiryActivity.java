@@ -170,16 +170,23 @@ public class RespondEnquiryActivity extends AppCompatActivity {
         
         tvCustomerNotes.setText(notes);
         
-        // Load Image if found
-        if (!image.equals("-") && !image.isEmpty()) {
-             if (!image.startsWith("http")) {
-                image = com.example.florra_a.network.RetrofitClient.BASE_URL + image;
+        // Load product image (prefer backend product_image field, fallback to parsed message line)
+        String finalImg = (currentEnquiry != null && currentEnquiry.getProductImage() != null && !currentEnquiry.getProductImage().trim().isEmpty())
+                ? currentEnquiry.getProductImage().trim()
+                : ((!image.equals("-") && !image.isEmpty()) ? image.trim() : "");
+        if (!finalImg.isEmpty()) {
+            if (!finalImg.startsWith("http")) {
+                String base = com.example.florra_a.network.RetrofitClient.BASE_URL;
+                if (finalImg.startsWith("/") && base.endsWith("/")) {
+                    finalImg = base.substring(0, base.length() - 1) + finalImg;
+                } else {
+                    finalImg = base + finalImg;
+                }
             }
-            
             com.bumptech.glide.Glide.with(this)
-                .load(image)
-                .placeholder(R.drawable.ti) // Placeholder drawable
-                .error(R.drawable.ti) 
+                .load(finalImg)
+                .placeholder(R.drawable.ti)
+                .error(R.drawable.ti)
                 .centerCrop()
                 .into((ImageView) findViewById(R.id.ivProductImage));
         }

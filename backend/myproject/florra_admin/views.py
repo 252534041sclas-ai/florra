@@ -392,120 +392,211 @@ from django.db.models import Sum, Count
 
 class SalesPredictionView(APIView):
     def get(self, request):
+        import math
+        from .models import BillItem
+
         today = timezone.now().date()
-        last_30_days = today - timedelta(days=30)
+        category_filter = (request.GET.get("category") or "").strip()
+        if category_filter.lower() in ("all", "all categories", "none", ""):
+            category_filter = ""
 
-        # 1. Fetch Bills
-        bills = Bill.objects.filter(created_at__date__gte=last_30_days)
-        
-        # 2. Aggregate Daily Sales
-        daily_sales = {}
-        for i in range(30):
-            day = last_30_days + timedelta(days=i)
-            daily_sales[day] = 0.0
+        # Optional category product lookup
+        category_product_names = None
+        if category_filter:
+            cat_prods = Product.objects.filter(category__iexact=category_filter)
+            category_product_names = set(p.tile_name.strip().lower() for p in cat_prods if p.tile_name)
 
-        for bill in bills:
-            # Aggregate based on date
+        # Helper to compute bill revenue (optionally scoped to category items)
+        def get_bill_value(bill, items_cache):
+            if not category_filter:
+                return float(bill.grand_total or 0), sum(it.quantity for it in items_cache.get(bill.id, []))
+            total_val = 0.0
+            total_qty = 0
+            for it in items_cache.get(bill.id, []):
+                if (it.item_name or "").strip().lower() in category_product_names:
+                    total_val += float(it.amount or (float(it.rate or 0) * (it.quantity or 0)))
+                    total_qty += int(it.quantity or 0)
+            return total_val, total_qty
+
+        # Fetch all bills ordered chronologically
+        all_bills = list(Bill.objects.exclude(status="Cancelled").order_by("created_at"))
+        all_bill_ids = [b.id for b in all_bills]
+        items_by_bill = {}
+        if all_bill_ids:
+            for it in BillItem.objects.filter(bill_id__in=all_bill_ids):
+                items_by_bill.setdefault(it.bill_id, []).append(it)
+
+        # Preload product lookup by lowercase tile_name
+        products_by_name = {}
+        for p in Product.objects.all():
+            if p.tile_name:
+                products_by_name[p.tile_name.strip().lower()] = p
+
+        # 1. Select smart historical window (prefer last 30d; fallback to latest 30-90d with real sales)
+        window_days = 30
+        anchor_date = today
+        recent_start = today - timedelta(days=window_days - 1)
+        window_bills = [b for b in all_bills if recent_start <= b.created_at.date() <= today]
+        data_source = "last_30_days"
+
+        if len(window_bills) < 5 and all_bills:
+            # Anchor on most recent bill date so historical datasets yield realistic forecasts
+            anchor_date = max(b.created_at.date() for b in all_bills)
+            window_days = 30
+            recent_start = anchor_date - timedelta(days=window_days - 1)
+            window_bills = [b for b in all_bills if recent_start <= b.created_at.date() <= anchor_date]
+            data_source = "latest_active_30d"
+
+            if len(window_bills) < 5:
+                window_days = 90
+                recent_start = anchor_date - timedelta(days=window_days - 1)
+                window_bills = [b for b in all_bills if recent_start <= b.created_at.date() <= anchor_date]
+                data_source = "latest_active_90d"
+
+            if len(window_bills) < 5:
+                earliest = min(b.created_at.date() for b in all_bills)
+                span = max(30, min(365, (anchor_date - earliest).days + 1))
+                window_days = span
+                recent_start = anchor_date - timedelta(days=window_days - 1)
+                window_bills = [b for b in all_bills if recent_start <= b.created_at.date() <= anchor_date]
+                data_source = "all_historical_bills"
+
+        # 2. Build Daily Sales & Quantity Series
+        daily_sales = {recent_start + timedelta(days=i): 0.0 for i in range(window_days)}
+        daily_qty = {recent_start + timedelta(days=i): 0 for i in range(window_days)}
+        active_days = 0
+
+        for bill in window_bills:
             b_date = bill.created_at.date()
             if b_date in daily_sales:
-                daily_sales[b_date] += float(bill.grand_total)
+                val, qty = get_bill_value(bill, items_by_bill)
+                daily_sales[b_date] += val
+                daily_qty[b_date] += qty
 
-        # Prepare X (days index) and Y (sales amount) for regression
-        x_values = list(range(30))
-        y_values = [daily_sales[last_30_days + timedelta(days=i)] for i in x_values]
+        x_values = list(range(window_days))
+        y_values = [daily_sales[recent_start + timedelta(days=i)] for i in x_values]
+        q_values = [daily_qty[recent_start + timedelta(days=i)] for i in x_values]
+        active_days = sum(1 for v in y_values if v > 0)
 
-        # 3. Prediction Logic (Weighted Exponential Forecast)
-        n = len(x_values)
-        if n > 0:
-            # Calculate weights (more recent days have higher weight)
-            weights = [1.0 + (i / 30.0) for i in range(30)]
+        current_total_rev = sum(y_values)
+        current_total_qty = sum(q_values)
+        # Normalize baseline to a 30-day equivalent for growth comparison
+        scale_to_30 = 30.0 / float(window_days) if window_days > 0 else 1.0
+        current_30d_revenue = current_total_rev * scale_to_30
+        avg_daily_rev = current_total_rev / float(window_days) if window_days > 0 else 0.0
+
+        # 3. Ensemble Forecast: Exponentially Weighted Regression + EMA Damped Trend
+        alpha = 0.25
+        ema = y_values[0] if y_values else 0.0
+        for val in y_values[1:]:
+            ema = alpha * val + (1 - alpha) * ema
+
+        if active_days >= 3 and current_total_rev > 0:
+            # Recency exponential weights (newer sales carry more influence)
+            weights = [math.exp(i / max(15.0, window_days * 0.65)) for i in x_values]
             sum_w = sum(weights)
             sum_wx = sum(w * x for w, x in zip(weights, x_values))
             sum_wy = sum(w * y for w, y in zip(weights, y_values))
             sum_wxy = sum(w * x * y for w, x, y in zip(weights, x_values, y_values))
             sum_wxx = sum(w * x * x for w, x in zip(weights, x_values))
 
-            denominator = sum_w * sum_wxx - sum_wx * sum_wx
-            if denominator != 0:
-                m = (sum_w * sum_wxy - sum_wx * sum_wy) / denominator
+            denom = sum_w * sum_wxx - sum_wx * sum_wx
+            if denom != 0:
+                m = (sum_w * sum_wxy - sum_wx * sum_wy) / denom
                 c = (sum_wy - m * sum_wx) / sum_w
             else:
-                m = 0
+                m = 0.0
                 c = sum_wy / sum_w
-            
-            # Clamp m (slope) to avoid extreme predictions
-            max_slope = (sum_wy / sum_w) * 0.25 / 7 if n > 0 and sum_wy > 0 else 1.0
-            if m > max_slope: m = max_slope
-            if m < -max_slope: m = -max_slope
-        else:
-            m, c = 0, 0
 
-        # 3.5 Day-Of-Week Seasonality Logic
+            # Clamp slope conservatively to avoid extreme spikes
+            weighted_mean = sum_wy / sum_w if sum_w > 0 else 0.0
+            max_slope = (weighted_mean * 0.14) / 7.0 if weighted_mean > 0 else 0.0
+            m = max(-max_slope, min(max_slope, m))
+        else:
+            m, c = 0.0, avg_daily_rev
+
+        # 3.5 Day-of-Week Seasonality (clamped smoothly 0.75 - 1.35)
         dow_sales = {i: 0.0 for i in range(7)}
         dow_counts = {i: 0 for i in range(7)}
-        for i in range(30):
-            day = last_30_days + timedelta(days=i)
-            dow = day.weekday()
+        for i in range(window_days):
+            dow = (recent_start + timedelta(days=i)).weekday()
             dow_sales[dow] += y_values[i]
             dow_counts[dow] += 1
-            
-        dow_avg = {i: (dow_sales[i] / dow_counts[i] if dow_counts[i] > 0 else 0) for i in range(7)}
-        overall_avg = sum(y_values) / len(y_values) if len(y_values) > 0 else 1
-        if overall_avg == 0: overall_avg = 1
-        
-        # Multipliers based on weekday vs weekend behavior
-        dow_multiplier = {i: (dow_avg[i] / overall_avg if dow_avg[i] > 0 else 1.0) for i in range(7)}
-        for k in dow_multiplier:
-            dow_multiplier[k] = max(0.6, min(1.8, dow_multiplier[k])) # Clamp seasonality
 
-        # 4. Leading Indicators (Enquiry Correlation)
-        enquiry_count = Enquiry.objects.filter(created_at__date__gte=last_30_days).count()
-        conversion_boost = 1.0
-        if enquiry_count > 0:
-            # If enquiries are 2x higher than usual (baseline 10), boost prediction
-            conversion_boost = 1.0 + min(0.20, (enquiry_count / 40.0))
+        dow_avg = {i: (dow_sales[i] / dow_counts[i] if dow_counts[i] > 0 else 0.0) for i in range(7)}
+        overall_avg = avg_daily_rev if avg_daily_rev > 0 else 1.0
+        dow_multiplier = {}
+        for i in range(7):
+            raw = (dow_avg[i] / overall_avg) if dow_avg[i] > 0 else 1.0
+            # Shrink towards 1.0 so small samples don't overfit weekday noise
+            shrunk = 0.65 + 0.35 * raw
+            dow_multiplier[i] = max(0.75, min(1.35, shrunk))
 
-        # Predict Next 30 Days with Boost and Seasonality
-        predicted_revenue = 0
+        # 4. Leading Indicator: Real Enquiry Demand & Conversion Signal
+        enq_qs = Enquiry.objects.filter(created_at__date__gte=recent_start, created_at__date__lte=anchor_date)
+        enquiry_count = enq_qs.count()
+        responded_enquiries = enq_qs.filter(status__in=["quoted", "resolved"]).count()
+        if enquiry_count == 0:
+            # Also count all recent 30d enquiries if window was shifted back
+            enquiry_count = Enquiry.objects.filter(created_at__date__gte=today - timedelta(days=30)).count()
+            responded_enquiries = Enquiry.objects.filter(
+                created_at__date__gte=today - timedelta(days=30),
+                status__in=["quoted", "resolved"]
+            ).count()
+
+        conv_ratio = (responded_enquiries / float(enquiry_count)) if enquiry_count > 0 else 0.0
+        pending_pipeline = max(0, enquiry_count - responded_enquiries)
+        # Mild bounded demand boost based on real enquiry pipeline
+        demand_boost = 1.0 + min(0.18, (pending_pipeline * 0.02) + (conv_ratio * 0.06))
+
+        # Predict next 30 days using damped blend (65% weighted regression, 35% average baseline)
+        predicted_revenue = 0.0
         future_y_values = []
-        for i in range(30, 60): 
-            future_day = last_30_days + timedelta(days=i)
-            dow = future_day.weekday()
-            
-            base_pred_daily = (m * i + c)
-            if base_pred_daily < 0: base_pred_daily = 0
-            
-            # Apply seasonality and boost
-            pred_daily = base_pred_daily * dow_multiplier[dow] * conversion_boost
+        damping = 0.94
+        baseline_daily = (0.5 * ema) + (0.5 * avg_daily_rev) if active_days >= 3 else avg_daily_rev
+        for step in range(1, 31):
+            future_dow = (anchor_date + timedelta(days=step)).weekday()
+            reg_daily = max(0.0, (m * (window_days - 1 + step * (damping ** step))) + c)
+            blended_daily = (0.60 * reg_daily) + (0.40 * baseline_daily)
+            pred_daily = max(0.0, blended_daily * dow_multiplier[future_dow] * demand_boost)
             predicted_revenue += pred_daily
             future_y_values.append(pred_daily)
 
-        # Fallback: Minimum baseline prediction
-        current_avg_daily = sum(y_values) / 30 if y_values else 0
-        if predicted_revenue < (current_avg_daily * 20): 
-            predicted_revenue = current_avg_daily * 30 * 1.10 # Assume 10% growth if math fails
-            # Reset future values for charts
-            future_y_values = [(predicted_revenue / 30) for _ in range(30)]
+        # Safety guardrail against degenerate zero forecast when historical revenue exists
+        if current_30d_revenue > 0 and predicted_revenue < (current_30d_revenue * 0.45):
+            predicted_revenue = current_30d_revenue * 1.05
+            future_y_values = [predicted_revenue / 30.0 for _ in range(30)]
 
-        # Growth Percentage
-        current_30d_revenue = sum(y_values)
-        growth_percentage = 0
+        # Growth % vs normalized 30-day baseline
+        growth_percentage = 0.0
         if current_30d_revenue > 0:
-            growth_percentage = ((predicted_revenue - current_30d_revenue) / current_30d_revenue) * 100
+            growth_percentage = ((predicted_revenue - current_30d_revenue) / current_30d_revenue) * 100.0
+            growth_percentage = max(-50.0, min(80.0, growth_percentage))
 
-        # 5. Chart Data (Dynamic Week Aggregates)
+        # Real predicted unit/box sales from historical revenue-per-unit ratio
+        avg_unit_price = (current_total_rev / float(current_total_qty)) if current_total_qty > 0 else 0.0
+        if avg_unit_price > 0:
+            predicted_sales_units = max(0, round(predicted_revenue / avg_unit_price))
+        else:
+            predicted_sales_units = round(predicted_revenue / 1000.0) if predicted_revenue > 0 else 0
+
+        # Real Confidence Score (0 - 95%) based on data volume and active days
+        vol_score = min(50.0, len(window_bills) * 4.0)
+        spread_score = min(35.0, active_days * 2.5)
+        enq_score = 10.0 if enquiry_count > 0 else 0.0
+        confidence_score = int(round(min(95.0, max(18.0 if window_bills else 5.0, vol_score + spread_score + enq_score))))
+
+        # 5. Chart Data (3 historical buckets + 2 forecasted buckets)
+        chunk = max(1, window_days // 3)
         past_points = [
-            round(sum(y_values[0:10]) / 10),
-            round(sum(y_values[10:20]) / 10),
-            round(sum(y_values[20:30]) / 10)
+            round(sum(y_values[0:chunk])),
+            round(sum(y_values[chunk:chunk * 2])),
+            round(sum(y_values[chunk * 2:window_days]))
         ]
-        
-        # Smooth future points using real seasonality-adjusted future values
         future_points = [
-            round(sum(future_y_values[0:15]) / 15),
-            round(sum(future_y_values[15:30]) / 15)
+            round(sum(future_y_values[0:15])),
+            round(sum(future_y_values[15:30]))
         ]
-        
         chart_data = {
             "week1": past_points[0],
             "week2": past_points[1],
@@ -514,265 +605,182 @@ class SalesPredictionView(APIView):
             "week5": future_points[1]
         }
 
-        # 6. Recommendation logic
-        enquiry_count = Enquiry.objects.filter(created_at__gte=last_30_days).count()
-        total_orders = bills.count()
-        
-        if growth_percentage > 15 or enquiry_count > (total_orders * 1.5):
-            recommendation = f"High demand detected (+{round(growth_percentage)}%). Restock top sellers by 25%."
-        elif growth_percentage > 5:
-            recommendation = "Steady growth expected. Maintain 10% safety buffer in stock."
-        elif growth_percentage < -10:
-            recommendation = "Demand slowing down. Clear old stock with targeted discounts."
-        else:
-            recommendation = "Stable demand. Follow standard replenishment cycles."
+        # 6. Demand Aggregation & Market Trends (from real BillItems)
+        category_qty = {}
+        finish_qty = {}
+        item_qty = {}
+        item_rev = {}
 
-        # 7. Market Trends (Top Category & Finish)
-        # We need to look at BillItems for bills in the last 30 days
-        from .models import BillItem
-        
-        # Get all bill items for the filtered bills
-        recent_items = BillItem.objects.filter(bill__in=bills)
-        
-        # We need to manually aggregate because BillItem doesn't have direct Category/Finish fields (they are on Product)
-        # So we iterate and count. For performance on large data, annotation is better, but this is fine for now.
-        category_counts = {}
-        finish_counts = {}
-        
-        for item in recent_items:
-            # Find the product specifically by name (since we don't have FK to Product in BillItem model shown in snippets, usually it's there but let's be safe)
-            # Actually, BillItem usually has a product FK. The model shown earlier: 
-            # item_name = models.CharField... size = ... 
-            # It DOES NOT seem to have a Product FK in the snippet provided (lines 119-130 of models.py).
-            # It just stores item_name. This is a design flaw but we work with what we have.
-            # We will try to match item_name to Product.tile_name
-            try:
-                # specific product might be deleted, so we use filter().first()
-                product = Product.objects.filter(tile_name=item.item_name).first()
-                if product:
-                    cat = product.category
-                    fin = product.finish
-                    
-                    qty = item.quantity
-                    
-                    category_counts[cat] = category_counts.get(cat, 0) + qty
-                    finish_counts[fin] = finish_counts.get(fin, 0) + qty
-            except:
-                continue
+        for bill in window_bills:
+            for it in items_by_bill.get(bill.id, []):
+                iname = (it.item_name or "").strip()
+                if not iname:
+                    continue
+                if category_filter and iname.lower() not in category_product_names:
+                    continue
+                qty = int(it.quantity or 0)
+                amt = float(it.amount or (float(it.rate or 0) * qty))
+                item_qty[iname] = item_qty.get(iname, 0) + qty
+                item_rev[iname] = item_rev.get(iname, 0.0) + amt
 
-        # Find top Category
-        top_category = "Ceramic" # Default
-        top_cat_count = 0
-        if category_counts:
-            top_category = max(category_counts, key=category_counts.get)
-            top_cat_count = category_counts[top_category]
+                prod = products_by_name.get(iname.lower())
+                if prod:
+                    if prod.category:
+                        category_qty[prod.category] = category_qty.get(prod.category, 0) + qty
+                    if prod.finish:
+                        finish_qty[prod.finish] = finish_qty.get(prod.finish, 0) + qty
 
-        # Find top Finish
-        top_finish = "Glossy" # Default
-        top_fin_count = 0
-        if finish_counts:
-            top_finish = max(finish_counts, key=finish_counts.get)
-            top_fin_count = finish_counts[top_finish]
-            
-        market_trends = [
-            {
-                "name": top_category,
-                "value": f"+{top_cat_count} orders", # Simple representation
-                "trend": "up" # Mock trend direction
-            },
-            {
-                "name": f"{top_finish} Finish",
-                "value": "High Demand",
+        sorted_items = sorted(item_qty.items(), key=lambda x: x[1], reverse=True)
+        high_name = sorted_items[0][0] if sorted_items else "N/A"
+        low_name = sorted_items[-1][0] if len(sorted_items) > 1 else (sorted_items[0][0] if sorted_items else "N/A")
+
+        high_prod = products_by_name.get(high_name.lower()) if high_name != "N/A" else None
+        low_prod = products_by_name.get(low_name.lower()) if low_name != "N/A" else None
+        high_pred_no = high_prod.tile_no if high_prod and high_prod.tile_no else ""
+        low_pred_no = low_prod.tile_no if low_prod and low_prod.tile_no else ""
+
+        # Build rich market trends from actual sales shares
+        total_cat_units = sum(category_qty.values()) or 1
+        total_fin_units = sum(finish_qty.values()) or 1
+        market_trends = []
+
+        if category_qty:
+            top_cat = max(category_qty, key=category_qty.get)
+            cat_pct = round((category_qty[top_cat] / total_cat_units) * 100)
+            market_trends.append({
+                "name": f"{top_cat} Tiles",
+                "value": f"{category_qty[top_cat]} units ({cat_pct}% share)",
+                "trend": "up" if cat_pct >= 25 else "stable"
+            })
+        if finish_qty:
+            top_fin = max(finish_qty, key=finish_qty.get)
+            fin_pct = round((finish_qty[top_fin] / total_fin_units) * 100)
+            market_trends.append({
+                "name": f"{top_fin} Finish",
+                "value": f"{finish_qty[top_fin]} units ({fin_pct}% share)",
+                "trend": "up" if fin_pct >= 30 else "stable"
+            })
+        if sorted_items:
+            top_item_name, top_item_units = sorted_items[0]
+            market_trends.append({
+                "name": f"Top Seller: {top_item_name}",
+                "value": f"{top_item_units} units sold • ₹{round(item_rev.get(top_item_name, 0)):,}",
                 "trend": "up"
-            }
-        ]
+            })
 
-        # 8. Calculate "Actual" Data for Toggle
-        from django.db.models.functions import TruncMonth
-        
-        # Ranges
+        # 7. Smart Actionable Recommendation
+        total_orders = len(window_bills)
+        if not window_bills:
+            recommendation = "No historical sales bills found yet. Generate bills to unlock accurate AI revenue forecasts."
+        elif growth_percentage > 12 or pending_pipeline >= 3:
+            recommendation = (
+                f"High demand signal (+{growth_percentage:.1f}% projected). "
+                f"Prioritize restocking {high_name} by 20–25% and follow up on {pending_pipeline} pending enquiries."
+            )
+        elif growth_percentage > 3:
+            recommendation = (
+                f"Steady growth expected (+{growth_percentage:.1f}%). "
+                f"Maintain a 10% safety stock buffer for {high_name}."
+            )
+        elif growth_percentage < -8:
+            recommendation = (
+                f"Softening demand ({growth_percentage:.1f}%). "
+                f"Consider targeted offers on slow-moving {low_name} to accelerate inventory turnover."
+            )
+        else:
+            recommendation = (
+                f"Stable demand trajectory ({growth_percentage:+.1f}%). "
+                f"Keep standard replenishment cycles focused on {high_name}."
+            )
+
+        # 8. Actual Historical Breakdowns (using single preloaded lists - no N+1 queries)
         start_of_month = today.replace(day=1)
-        
-        # Last Month
         first_day_last_month = (start_of_month - timedelta(days=1)).replace(day=1)
         end_day_last_month = start_of_month - timedelta(days=1)
-        
-        # Last 3 Months
         start_3_months = today - timedelta(days=90)
-        
-        # This Year
         start_of_year = today.replace(month=1, day=1)
-        
-        # Helpers
-        def get_totals(queryset):
-            total = 0.0
-            for b in queryset:
-                total += float(b.grand_total)
-            return total
 
-        def get_demand(queryset):
-            # Aggregate quantity by item_name
-            item_counts = {}
-            for bill in queryset:
-                bill_items = BillItem.objects.filter(bill=bill)
-                for item in bill_items:
-                    item_counts[item.item_name] = item_counts.get(item.item_name, 0) + item.quantity
-            
-            if not item_counts:
-                return "N/A", "N/A", "N/A", "N/A"
-            
-            # Sort by quantity
-            sorted_items = sorted(item_counts.items(), key=lambda x: x[1], reverse=True)
-            high_name = sorted_items[0][0]
-            low_name = sorted_items[-1][0]
-            
-            # Get Tile Nos
-            high_prod = Product.objects.filter(tile_name=high_name).first()
-            low_prod = Product.objects.filter(tile_name=low_name).first()
-            
-            high_no = high_prod.tile_no if high_prod and high_prod.tile_no else ""
-            low_no = low_prod.tile_no if low_prod and low_prod.tile_no else ""
-            
-            return high_name, low_name, high_no, low_no
-
-        def get_chart_data(start_date, end_date):
-            # Divide period into 5 buckets
-            delta = (end_date - start_date).days + 1
-            bucket_size = max(1, delta // 5) 
-            
-            buckets = [0.0] * 5
-            
-            # Re-fetch bills for this range efficiently or pass queryset
-            # Passing queryset is tricky if we need granular dates, let's filter inside loop or iterate 
-            # Better: Iterate all bills in range and assign to bucket
-            # But we already have querysets for ranges. Let's start simple: re-query or use existing if small.
-            # Given we have the queryset in the main block, let's just use it? No, passed querysets are filtered by date already.
-            
-            # Let's iterate the specific queryset for that range
-            # We need to accept queryset as arg
-            pass 
-
-        def get_chart_values(queryset, start, end):
-            # 5 buckets
-            total_days = (end - start).days + 1
+        def summarize_period(start_dt, end_dt):
+            subset = [b for b in all_bills if start_dt <= b.created_at.date() <= end_dt]
+            total_rev = 0.0
+            total_qty = 0
+            counts = {}
+            total_days = max(1, (end_dt - start_dt).days + 1)
             step = total_days / 5.0
-            
-            values = [0.0] * 5
-            
-            for bill in queryset:
-                bill_date = bill.created_at.date()
-                if bill_date < start or bill_date > end: continue
-                
-                day_offset = (bill_date - start).days
-                bucket_index = int(day_offset / step)
-                if bucket_index >= 5: bucket_index = 4 # Handle end edge case
-                
-                values[bucket_index] += float(bill.grand_total)
-            
-            return [round(v) for v in values]
+            buckets = [0.0] * 5
 
-        # 1. This Month
-        bills_this_month = Bill.objects.filter(created_at__date__gte=start_of_month)
-        # 1. This Month
-        bills_this_month = Bill.objects.filter(created_at__date__gte=start_of_month)
-        val_tm = get_totals(bills_this_month)
-        high_tm, low_tm, high_tm_no, low_tm_no = get_demand(bills_this_month)
-        chart_tm = get_chart_values(bills_this_month, start_of_month, today)
+            for b in subset:
+                bd = b.created_at.date()
+                val, qty = get_bill_value(b, items_by_bill)
+                total_rev += val
+                total_qty += qty
+                bi = min(4, int((bd - start_dt).days / step))
+                buckets[bi] += val
 
-        # 2. Last Month
-        bills_last_month = Bill.objects.filter(
-            created_at__date__gte=first_day_last_month,
-            created_at__date__lte=end_day_last_month
-        )
-        val_lm = get_totals(bills_last_month)
-        high_lm, low_lm, high_lm_no, low_lm_no = get_demand(bills_last_month)
-        chart_lm = get_chart_values(bills_last_month, first_day_last_month, end_day_last_month)
+                for it in items_by_bill.get(b.id, []):
+                    nm = (it.item_name or "").strip()
+                    if not nm:
+                        continue
+                    if category_filter and nm.lower() not in category_product_names:
+                        continue
+                    counts[nm] = counts.get(nm, 0) + int(it.quantity or 0)
 
-        # 3. Last 3 Months
-        bills_3_months = Bill.objects.filter(created_at__date__gte=start_3_months)
-        val_3m = get_totals(bills_3_months)
-        high_3m, low_3m, high_3m_no, low_3m_no = get_demand(bills_3_months)
-        chart_3m = get_chart_values(bills_3_months, start_3_months, today)
+            if counts:
+                s_items = sorted(counts.items(), key=lambda x: x[1], reverse=True)
+                hi_n = s_items[0][0]
+                lo_n = s_items[-1][0]
+                hi_p = products_by_name.get(hi_n.lower())
+                lo_p = products_by_name.get(lo_n.lower())
+                hi_no = hi_p.tile_no if hi_p and hi_p.tile_no else ""
+                lo_no = lo_p.tile_no if lo_p and lo_p.tile_no else ""
+            else:
+                hi_n, lo_n, hi_no, lo_no = "N/A", "N/A", "", ""
 
-        # 4. Yearly
-        bills_yearly = Bill.objects.filter(created_at__date__gte=start_of_year)
-        val_yr = get_totals(bills_yearly)
-        high_yr, low_yr, high_yr_no, low_yr_no = get_demand(bills_yearly)
-        chart_yr = get_chart_values(bills_yearly, start_of_year, today)
+            return {
+                "sales": total_qty,
+                "revenue": round(total_rev, 2),
+                "high_demand_product": hi_n,
+                "low_demand_product": lo_n,
+                "high_demand_tile_no": hi_no,
+                "low_demand_tile_no": lo_no,
+                "graph_data": [round(v) for v in buckets]
+            }
 
         actual_data = {
-            "this_month": {
-                "sales": val_tm,
-                "revenue": val_tm,
-                "high_demand_product": high_tm,
-                "low_demand_product": low_tm,
-                "high_demand_tile_no": high_tm_no,
-                "low_demand_tile_no": low_tm_no,
-                "graph_data": chart_tm
-            },
-            "last_month": {
-                "sales": val_lm,
-                "revenue": val_lm,
-                "high_demand_product": high_lm,
-                "low_demand_product": low_lm,
-                "high_demand_tile_no": high_lm_no,
-                "low_demand_tile_no": low_lm_no,
-                "graph_data": chart_lm
-            },
-            "last_3_months": {
-                "sales": val_3m,
-                "revenue": val_3m,
-                "high_demand_product": high_3m,
-                "low_demand_product": low_3m,
-                "high_demand_tile_no": high_3m_no,
-                "low_demand_tile_no": low_3m_no,
-                "graph_data": chart_3m
-            },
-            "yearly": {
-                "sales": val_yr,
-                "revenue": val_yr,
-                "high_demand_product": high_yr,
-                "low_demand_product": low_yr,
-                "high_demand_tile_no": high_yr_no,
-                "low_demand_tile_no": low_yr_no,
-                "graph_data": chart_yr
-            }
+            "this_month": summarize_period(start_of_month, today),
+            "last_month": summarize_period(first_day_last_month, end_day_last_month),
+            "last_3_months": summarize_period(start_3_months, today),
+            "yearly": summarize_period(start_of_year, today),
         }
 
-        # Global/Predicted Demand (Top 2 across all recent bills)
-        high_demand = []
-        low_demand = []
-        
-        # Aggregate all items from bills in last 30 days
-        all_item_counts = {}
-        for bill in bills:
-            for item in BillItem.objects.filter(bill=bill):
-                all_item_counts[item.item_name] = all_item_counts.get(item.item_name, 0) + item.quantity
-        
-        if all_item_counts:
-            sorted_all = sorted(all_item_counts.items(), key=lambda x: x[1], reverse=True)
-            high_name = sorted_all[0][0]
-            low_name = sorted_all[-1][0]
-            
-            high_demand = Product.objects.filter(tile_name=high_name)
-            low_demand = Product.objects.filter(tile_name=low_name)
-
-        # Global/Predicted Tile Nos
-        high_pred_no = high_demand[0].tile_no if high_demand and high_demand[0].tile_no else ""
-        low_pred_no = low_demand[0].tile_no if low_demand and low_demand[0].tile_no else ""
+        avg_order_value = round(current_total_rev / total_orders, 2) if total_orders > 0 else 0.0
 
         return Response({
-            "predicted_sales": round(predicted_revenue / 100),
+            # Backwards-compatible fields (Android & Web)
+            "predicted_sales": predicted_sales_units,
             "estimated_revenue": round(predicted_revenue, 2),
+            "predicted_revenue": round(predicted_revenue, 2),
             "growth_percentage": round(growth_percentage, 1),
-            "high_demand_product": high_demand[0].tile_name if high_demand else "N/A",
-            "low_demand_product": low_demand[0].tile_name if low_demand else "N/A",
+            "high_demand_product": high_name,
+            "low_demand_product": low_name,
             "high_demand_tile_no": high_pred_no,
             "low_demand_tile_no": low_pred_no,
             "stock_suggestion": recommendation,
+            "recommendation": recommendation,
             "chart": chart_data,
+            "chart_data": chart_data,
             "market_trends": market_trends,
-            "actual_data": actual_data
+            "actual_data": actual_data,
+            # Enhanced prediction metrics
+            "enquiry_count": enquiry_count,
+            "pending_enquiries": pending_pipeline,
+            "confidence_score": confidence_score,
+            "avg_order_value": avg_order_value,
+            "active_days": active_days,
+            "orders_analyzed": total_orders,
+            "data_window_days": window_days,
+            "data_source": data_source,
+            "model_name": "Weighted Regression + EMA + Seasonality Ensemble"
         })
 
 

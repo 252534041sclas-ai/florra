@@ -2,6 +2,7 @@ import requests
 import re
 import math
 from fastapi import FastAPI, UploadFile, File, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer, util
 import faiss
@@ -12,6 +13,14 @@ import io
 
 # App
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Configuration
 MODEL_NAME = "sentence-transformers/clip-ViT-L-14"

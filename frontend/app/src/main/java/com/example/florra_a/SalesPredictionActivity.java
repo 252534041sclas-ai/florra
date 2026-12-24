@@ -129,9 +129,18 @@ public class SalesPredictionActivity extends AppCompatActivity {
     }
 
     private void fetchSalesPrediction() {
-        if (loadingOverlay != null) loadingOverlay.setVisibility(View.VISIBLE);
+        if (loadingOverlay != null) {
+            loadingOverlay.setVisibility(View.VISIBLE);
+            startLoadingSimulation();
+        }
         
-        String category = null; // Default to null since tvFilterCategory might not exist
+        String category = null;
+        if (tvFilterCategory != null) {
+            String selectedCat = tvFilterCategory.getText().toString().trim();
+            if (!selectedCat.isEmpty() && !"All Categories".equalsIgnoreCase(selectedCat)) {
+                category = selectedCat;
+            }
+        }
         
         com.example.florra_a.network.ApiService apiService = 
             com.example.florra_a.network.RetrofitClient.getApiService();
@@ -140,26 +149,20 @@ public class SalesPredictionActivity extends AppCompatActivity {
             @Override
             public void onResponse(retrofit2.Call<com.example.florra_a.models.SalesPredictionResponse> call, 
                                    retrofit2.Response<com.example.florra_a.models.SalesPredictionResponse> response) {
-                
-                if (isFirstLoad) {
-                    // Add a small delay for simulation effect if it's too fast
-                    new android.os.Handler().postDelayed(() -> {
-                        if (loadingOverlay != null) loadingOverlay.setVisibility(View.GONE);
-                        isFirstLoad = false;
-                        if (response.isSuccessful() && response.body() != null) {
-                            currentData = response.body();
-                            updateUI();
-                        } else {
-                            Toast.makeText(SalesPredictionActivity.this, "No data for this selection", Toast.LENGTH_SHORT).show();
-                        }
-                    }, 2000);
-                } else {
+                Runnable applyResult = () -> {
+                    if (loadingOverlay != null) loadingOverlay.setVisibility(View.GONE);
+                    isFirstLoad = false;
                     if (response.isSuccessful() && response.body() != null) {
                         currentData = response.body();
                         updateUI();
                     } else {
                         Toast.makeText(SalesPredictionActivity.this, "No data for this selection", Toast.LENGTH_SHORT).show();
                     }
+                };
+                if (isFirstLoad) {
+                    new android.os.Handler().postDelayed(applyResult, 1200);
+                } else {
+                    applyResult.run();
                 }
             }
 
@@ -207,21 +210,23 @@ public class SalesPredictionActivity extends AppCompatActivity {
                 currentData.getGrowthPercentage()
             );
             
-            // Global (Predicted) Demand
+            // Global (Predicted) Demand (null-safe)
+            String hiPred = currentData.getHighDemandProduct();
+            String loPred = currentData.getLowDemandProduct();
             if (tvHighDemandProduct != null) 
-                tvHighDemandProduct.setText(currentData.getHighDemandProduct().isEmpty() ? "N/A" : currentData.getHighDemandProduct());
+                tvHighDemandProduct.setText(hiPred != null && !hiPred.isEmpty() ? hiPred : "N/A");
                 
             if (tvHighDemandDesc != null) {
                 String tileNo = currentData.getHighDemandTileNo();
-                tvHighDemandDesc.setText(tileNo != null && !tileNo.isEmpty() ? "Tile: " + tileNo : "Marble Finish");
+                tvHighDemandDesc.setText(tileNo != null && !tileNo.isEmpty() ? "Tile: " + tileNo : "Top Seller");
             }
                 
             if (tvLowDemandProduct != null) 
-                tvLowDemandProduct.setText(currentData.getLowDemandProduct().isEmpty() ? "N/A" : currentData.getLowDemandProduct());
+                tvLowDemandProduct.setText(loPred != null && !loPred.isEmpty() ? loPred : "N/A");
 
             if (tvLowDemandDesc != null) {
                 String tileNo = currentData.getLowDemandTileNo();
-                tvLowDemandDesc.setText(tileNo != null && !tileNo.isEmpty() ? "Tile: " + tileNo : "Matte Finish");
+                tvLowDemandDesc.setText(tileNo != null && !tileNo.isEmpty() ? "Tile: " + tileNo : "Slow Moving");
             }
 
         } else {
@@ -308,35 +313,46 @@ public class SalesPredictionActivity extends AppCompatActivity {
             tvStockSuggestion.setText(suggestion != null ? suggestion : "Inventory is optimal for current demand.");
         }
 
+        // Populate Market Trends UI cards from live backend data
+        java.util.List<com.example.florra_a.models.SalesPredictionResponse.MarketTrend> trends = currentData.getMarketTrends();
+        if (trends != null && !trends.isEmpty()) {
+            if (tvTrendName1 != null) tvTrendName1.setText(trends.get(0).getName());
+            if (tvTrendValue1 != null) tvTrendValue1.setText(trends.get(0).getValue());
+            if (trends.size() > 1) {
+                if (tvTrendName2 != null) tvTrendName2.setText(trends.get(1).getName());
+                if (tvTrendValue2 != null) tvTrendValue2.setText(trends.get(1).getValue());
+            }
+        }
+
         // Render Graph based on Mode and Filter
         java.util.List<Float> chartPoints = new java.util.ArrayList<>();
-        String timeFilterText = tvFilterTime.getText().toString();
+        String timeFilterText = tvFilterTime != null ? tvFilterTime.getText().toString() : "";
 
         if (isPredictedMode && currentData != null && currentData.getChart() != null) {
-            // Base data from API
-            float baseV1 = currentData.getChart().get("week1") != null ? currentData.getChart().get("week1") : 20;
-            float baseV2 = currentData.getChart().get("week2") != null ? currentData.getChart().get("week2") : 35;
-            float baseV3 = currentData.getChart().get("today") != null ? currentData.getChart().get("today") : 45;
-            float baseV4 = currentData.getChart().get("week4") != null ? currentData.getChart().get("week4") : 30;
-            float baseV5 = currentData.getChart().get("week5") != null ? currentData.getChart().get("week5") : 50;
+            // Fixed key mapping: backend sends week1..week5 (not "today")
+            float baseV1 = currentData.getChart().get("week1") != null ? currentData.getChart().get("week1") : 0f;
+            float baseV2 = currentData.getChart().get("week2") != null ? currentData.getChart().get("week2") : 0f;
+            float baseV3 = currentData.getChart().get("week3") != null ? currentData.getChart().get("week3") : 0f;
+            float baseV4 = currentData.getChart().get("week4") != null ? currentData.getChart().get("week4") : 0f;
+            float baseV5 = currentData.getChart().get("week5") != null ? currentData.getChart().get("week5") : 0f;
 
-            // Algorithm: Transform base data based on selected time horizon to make it "suitable"
+            double growthRatio = Math.max(-0.3, Math.min(0.5, currentData.getGrowthPercentage() / 100.0));
             if (timeFilterText.contains("12 Months")) {
-                // Smooth upward trend simulation
-                chartPoints.add(baseV1 * 0.8f);
-                chartPoints.add(baseV1 * 1.1f);
-                chartPoints.add(baseV1 * 1.5f);
-                chartPoints.add(baseV1 * 1.9f);
-                chartPoints.add(baseV1 * 2.4f);
+                float stepFactor = (float) (growthRatio / 4.0);
+                float base = Math.max(1f, (baseV1 + baseV2 + baseV3) / 3f);
+                chartPoints.add(base);
+                chartPoints.add(base * (1f + stepFactor));
+                chartPoints.add(base * (1f + stepFactor * 2f));
+                chartPoints.add(base * (1f + stepFactor * 3f));
+                chartPoints.add(base * (1f + stepFactor * 4f));
             } else if (timeFilterText.contains("3 Months") || timeFilterText.contains("6 Months")) {
-                // Cyclical variation simulation
+                float mult = timeFilterText.contains("6 Months") ? 1.15f : 1.0f;
                 chartPoints.add(baseV1);
-                chartPoints.add(baseV5);
                 chartPoints.add(baseV2);
-                chartPoints.add(baseV4);
-                chartPoints.add(baseV3 * 1.2f);
+                chartPoints.add(baseV3);
+                chartPoints.add(baseV4 * mult);
+                chartPoints.add(baseV5 * mult);
             } else {
-                // Standard weekly variation
                 chartPoints.add(baseV1);
                 chartPoints.add(baseV2);
                 chartPoints.add(baseV3);
@@ -396,12 +412,13 @@ public class SalesPredictionActivity extends AppCompatActivity {
             tvChartValue.setText(sales >= 1000 ? (String.format("%.1fk", sales/1000.0)) : String.valueOf(sales));
 
         if (tvGrowthPercentage != null) {
+            View growthParent = (View) tvGrowthPercentage.getParent();
             if (isPredictedMode) {
                 String sign = growth >= 0 ? "↑ " : "↓ ";
                 tvGrowthPercentage.setText(sign + String.format("%.1f%%", Math.abs(growth)));
                 tvGrowthPercentage.setVisibility(View.VISIBLE);
+                if (growthParent != null) growthParent.setVisibility(View.VISIBLE);
                 
-                View growthParent = (View) tvGrowthPercentage.getParent();
                 if (growth < 0) {
                      tvGrowthPercentage.setTextColor(android.graphics.Color.parseColor("#dc2626")); 
                      if (growthParent != null) growthParent.setBackgroundResource(R.drawable.bg_red_badge);
@@ -411,7 +428,6 @@ public class SalesPredictionActivity extends AppCompatActivity {
                 }
             } else {
                 tvGrowthPercentage.setVisibility(View.INVISIBLE);
-                View growthParent = (View) tvGrowthPercentage.getParent();
                 if (growthParent != null) growthParent.setVisibility(View.GONE);
             }
         }

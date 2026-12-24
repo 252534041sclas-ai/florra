@@ -22,6 +22,10 @@ public class Enquiry implements Serializable {
     private String customer_email;
     @SerializedName("customer_image")
     private String customer_image;
+    @SerializedName("product_image")
+    private String product_image;
+    @SerializedName("product_name")
+    private String product_name;
     
     // Quotation Details
     private String quotation_price;
@@ -42,6 +46,8 @@ public class Enquiry implements Serializable {
     public String getCreatedAt() { return created_at; }
     public String getCustomerEmail() { return customer_email; }
     public String getCustomerImage() { return customer_image; }
+    public String getProductImage() { return product_image; }
+    public String getProductName() { return product_name; }
     
     public String getQuotationPrice() { return quotation_price; }
     public String getQuotationBoxes() { return quotation_boxes; }
@@ -59,6 +65,8 @@ public class Enquiry implements Serializable {
     public void setCreatedAt(String created_at) { this.created_at = created_at; }
     public void setCustomerEmail(String customer_email) { this.customer_email = customer_email; }
     public void setCustomerImage(String customer_image) { this.customer_image = customer_image; }
+    public void setProductImage(String product_image) { this.product_image = product_image; }
+    public void setProductName(String product_name) { this.product_name = product_name; }
 
     public void setQuotationPrice(String quotation_price) { this.quotation_price = quotation_price; }
     public void setQuotationBoxes(String quotation_boxes) { this.quotation_boxes = quotation_boxes; }

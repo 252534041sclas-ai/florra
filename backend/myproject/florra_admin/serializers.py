@@ -66,6 +66,8 @@ from .models import Enquiry
 
 class EnquirySerializer(serializers.ModelSerializer):
     customer_image = serializers.SerializerMethodField()
+    product_image = serializers.SerializerMethodField()
+    product_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Enquiry
@@ -84,6 +86,52 @@ class EnquirySerializer(serializers.ModelSerializer):
             if request:
                 return request.build_absolute_uri(user.profile_image.url)
             return user.profile_image.url
+        return None
+
+    def get_product_name(self, obj):
+        import re
+        msg = obj.message or ""
+        m = re.search(r'^Product:\s*(.+)$', msg, flags=re.IGNORECASE | re.MULTILINE)
+        return m.group(1).strip() if m else ""
+
+    def get_product_image(self, obj):
+        import re
+        msg = obj.message or ""
+        request = self.context.get('request')
+
+        # 1. Prefer explicit Product Image URL/path inside enquiry message
+        m_img = re.search(r'^Product Image:\s*(.+)$', msg, flags=re.IGNORECASE | re.MULTILINE)
+        if m_img:
+            raw = m_img.group(1).strip()
+            if raw:
+                if raw.startswith('http://') or raw.startswith('https://'):
+                    return raw
+                if request:
+                    path = raw if raw.startswith('/') else (f'/media/{raw}' if not raw.startswith('media/') else f'/{raw}')
+                    return request.build_absolute_uri(path)
+                return raw
+
+        # 2. Fallback: look up Product by name from message
+        prod_name = self.get_product_name(obj)
+        if prod_name:
+            prod = Product.objects.filter(tile_name__iexact=prod_name).first()
+            if not prod:
+                prod = Product.objects.filter(tile_name__icontains=prod_name).first()
+            if prod and prod.image:
+                if request:
+                    return request.build_absolute_uri(prod.image.url)
+                return prod.image.url
+
+        # 3. Fallback: try matching by Tile No / SKU inside message
+        m_no = re.search(r'^(?:Tile No|Model No|Code):\s*(.+)$', msg, flags=re.IGNORECASE | re.MULTILINE)
+        if m_no:
+            tno = m_no.group(1).strip()
+            prod = Product.objects.filter(tile_no__iexact=tno).first()
+            if prod and prod.image:
+                if request:
+                    return request.build_absolute_uri(prod.image.url)
+                return prod.image.url
+
         return None
 
 

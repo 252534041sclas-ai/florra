@@ -42,7 +42,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
     def get_is_favorite(self, obj):
         request = self.context.get("request")
-        if request and request.user.is_authenticated:
+        if request and request.user.is_authenticated and isinstance(request.user, CustomerUser):
             # Import here to avoid circular import if necessary
             from .models import Favorite
             return Favorite.objects.filter(user=request.user, product=obj).exists()

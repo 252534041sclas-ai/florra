@@ -172,30 +172,53 @@ public class GenerateBillActivity extends AppCompatActivity {
         final EditText etItemQty = view.findViewById(R.id.etItemQty);
         final EditText etItemRate = view.findViewById(R.id.etItemRate);
 
-        // Setup Name AutoComplete
-        if (!productSuggestions.isEmpty()) {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, productSuggestions);
-            etItemName.setAdapter(adapter);
-            etItemName.setOnItemClickListener((parent, v, position, id) -> {
-                String selected = (String) parent.getItemAtPosition(position);
-                autoPopulateBySelection(selected, true, etItemName, etItemNo, etItemSize, etItemRate);
-            });
-            etItemName.addTextChangedListener(new SimpleTextWatcher(s -> {
-                if (!isAutoPopulating) autoPopulateBySelection(s, true, etItemName, etItemNo, etItemSize, etItemRate);
-            }));
-        }
+        // Setup Name AutoComplete (shows ALL products with live substring filtering)
+        ArrayAdapter<String> nameAdapter = createContainsAdapter(productSuggestions);
+        etItemName.setAdapter(nameAdapter);
+        etItemName.setThreshold(0);
+        etItemName.setOnClickListener(v -> {
+            if (!productSuggestions.isEmpty()) etItemName.showDropDown();
+            else fetchProducts();
+        });
+        etItemName.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus && !productSuggestions.isEmpty()) {
+                etItemName.post(etItemName::showDropDown);
+            }
+        });
+        etItemName.setOnItemClickListener((parent, v, position, id) -> {
+            String selected = (String) parent.getItemAtPosition(position);
+            autoPopulateBySelection(selected, true, etItemName, etItemNo, etItemSize, etItemRate);
+            etItemQty.requestFocus();
+        });
+        etItemName.addTextChangedListener(new SimpleTextWatcher(s -> {
+            if (!isAutoPopulating) autoPopulateBySelection(s, true, etItemName, etItemNo, etItemSize, etItemRate);
+        }));
 
-        // Setup Number AutoComplete
-        if (!numberSuggestions.isEmpty()) {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, numberSuggestions);
-            etItemNo.setAdapter(adapter);
-            etItemNo.setOnItemClickListener((parent, v, position, id) -> {
-                String selected = (String) parent.getItemAtPosition(position);
-                autoPopulateBySelection(selected, false, etItemName, etItemNo, etItemSize, etItemRate);
-            });
-            etItemNo.addTextChangedListener(new SimpleTextWatcher(s -> {
-                if (!isAutoPopulating) autoPopulateBySelection(s, false, etItemName, etItemNo, etItemSize, etItemRate);
-            }));
+        // Setup Number AutoComplete (shows ALL tile numbers with live substring filtering)
+        ArrayAdapter<String> noAdapter = createContainsAdapter(numberSuggestions);
+        etItemNo.setAdapter(noAdapter);
+        etItemNo.setThreshold(0);
+        etItemNo.setOnClickListener(v -> {
+            if (!numberSuggestions.isEmpty()) etItemNo.showDropDown();
+            else fetchProducts();
+        });
+        etItemNo.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus && !numberSuggestions.isEmpty()) {
+                etItemNo.post(etItemNo::showDropDown);
+            }
+        });
+        etItemNo.setOnItemClickListener((parent, v, position, id) -> {
+            String selected = (String) parent.getItemAtPosition(position);
+            autoPopulateBySelection(selected, false, etItemName, etItemNo, etItemSize, etItemRate);
+            etItemQty.requestFocus();
+        });
+        etItemNo.addTextChangedListener(new SimpleTextWatcher(s -> {
+            if (!isAutoPopulating) autoPopulateBySelection(s, false, etItemName, etItemNo, etItemSize, etItemRate);
+        }));
+
+        // Refresh product list if not loaded yet
+        if (allProducts.isEmpty()) {
+            fetchProducts();
         }
 
         builder.setPositiveButton("Add", null); // Set to null first to override onClick
@@ -260,28 +283,69 @@ public class GenerateBillActivity extends AppCompatActivity {
         tvGrandTotal.setText("₹" + (int) grandTotal);
     }
 
+    private ArrayAdapter<String> createContainsAdapter(List<String> source) {
+        final List<String> allItems = new ArrayList<>(source);
+        return new ArrayAdapter<String>(this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>(allItems)) {
+            private final android.widget.Filter containsFilter = new android.widget.Filter() {
+                @Override
+                protected FilterResults performFiltering(CharSequence constraint) {
+                    FilterResults results = new FilterResults();
+                    List<String> filtered = new ArrayList<>();
+                    if (constraint == null || constraint.toString().trim().isEmpty()) {
+                        filtered.addAll(allItems);
+                    } else {
+                        String q = constraint.toString().trim().toLowerCase();
+                        for (String item : allItems) {
+                            if (item != null && item.toLowerCase().contains(q)) {
+                                filtered.add(item);
+                            }
+                        }
+                    }
+                    results.values = filtered;
+                    results.count = filtered.size();
+                    return results;
+                }
+
+                @Override
+                @SuppressWarnings("unchecked")
+                protected void publishResults(CharSequence constraint, FilterResults results) {
+                    clear();
+                    if (results != null && results.values != null) {
+                        addAll((List<String>) results.values);
+                    }
+                    notifyDataSetChanged();
+                }
+            };
+
+            @Override
+            public android.widget.Filter getFilter() {
+                return containsFilter;
+            }
+        };
+    }
+
     private void autoPopulateBySelection(String input, boolean isNameInput, EditText etName, EditText etNo, EditText etSize, EditText etRate) {
         if (input == null || input.isEmpty() || isAutoPopulating) return;
         
         isAutoPopulating = true;
         try {
             for (Product p : allProducts) {
-                String nameMatch = p.getTileName() + " (" + (p.getTileNo() != null ? p.getTileNo() : "N/A") + ")";
-                String noMatch = p.getTileNo();
+                String tileName = p.getTileName() != null ? p.getTileName() : "";
+                String tileNo = p.getTileNo() != null ? p.getTileNo() : "N/A";
+                String nameMatch = tileName + " (" + tileNo + ")";
                 
                 boolean matched = false;
                 if (isNameInput) {
-                    if (nameMatch.equals(input) || p.getTileName().equalsIgnoreCase(input)) matched = true;
+                    if (nameMatch.equalsIgnoreCase(input) || tileName.equalsIgnoreCase(input)) matched = true;
                 } else {
-                    if (noMatch != null && noMatch.equalsIgnoreCase(input)) matched = true;
+                    if (p.getTileNo() != null && p.getTileNo().equalsIgnoreCase(input)) matched = true;
                 }
 
                 if (matched) {
-                    if (isNameInput) etNo.setText(p.getTileNo());
-                    else etName.setText(p.getTileName());
-                    
-                    etSize.setText(p.getSize());
-                    etRate.setText(p.getPrice());
+                    etName.setText(tileName);
+                    etNo.setText(p.getTileNo() != null ? p.getTileNo() : "");
+                    etSize.setText(p.getSize() != null ? p.getSize() : "");
+                    etRate.setText(p.getPrice() != null ? p.getPrice() : "");
                     break;
                 }
             }

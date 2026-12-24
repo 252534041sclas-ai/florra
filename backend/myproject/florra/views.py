@@ -395,6 +395,9 @@ class NotificationListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        if not isinstance(request.user, CustomerUser):
+            return Response([], status=status.HTTP_200_OK)
+
         notif_type = request.GET.get("type")  # quotation / system
 
         qs = Notification.objects.filter(user=request.user)
@@ -409,6 +412,9 @@ class NotificationListView(APIView):
         return Response(serializer.data)
 
     def patch(self, request):
+        if not isinstance(request.user, CustomerUser):
+            return Response({"error": "Notification not found"}, status=status.HTTP_404_NOT_FOUND)
+
         notif_id = request.data.get("id")
         if not notif_id:
             return Response({"error": "id required"}, status=status.HTTP_400_BAD_REQUEST)
@@ -425,6 +431,12 @@ class MarkAllReadView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not isinstance(request.user, CustomerUser):
+            return Response(
+                {"message": "All notifications marked as read"},
+                status=status.HTTP_200_OK
+            )
+
         Notification.objects.filter(
             user=request.user,
             is_read=False

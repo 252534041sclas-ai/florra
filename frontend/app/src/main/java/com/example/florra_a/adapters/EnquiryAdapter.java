@@ -96,9 +96,37 @@ public class EnquiryAdapter extends RecyclerView.Adapter<EnquiryAdapter.EnquiryV
             } else {
                 tvDetailInfo.setOnClickListener(null);
             }
-            // Hide image as it's not in the model
+            // Load product image from backend field (or fallback to message Product Image:)
             if (ivTileImage != null) {
-                ivTileImage.setVisibility(View.GONE);
+                String imgUrl = enquiry.getProductImage();
+                if ((imgUrl == null || imgUrl.trim().isEmpty()) && message != null) {
+                    for (String line : message.split("\n")) {
+                        if (line.startsWith("Product Image: ")) {
+                            imgUrl = line.replace("Product Image: ", "").trim();
+                            break;
+                        }
+                    }
+                }
+                if (imgUrl != null && !imgUrl.trim().isEmpty() && !imgUrl.equals("-")) {
+                    imgUrl = imgUrl.trim();
+                    if (!imgUrl.startsWith("http")) {
+                        String base = com.example.florra_a.network.RetrofitClient.BASE_URL;
+                        if (imgUrl.startsWith("/") && base.endsWith("/")) {
+                            imgUrl = base.substring(0, base.length() - 1) + imgUrl;
+                        } else {
+                            imgUrl = base + imgUrl;
+                        }
+                    }
+                    ivTileImage.setVisibility(View.VISIBLE);
+                    com.bumptech.glide.Glide.with(itemView.getContext())
+                            .load(imgUrl)
+                            .placeholder(R.drawable.ti)
+                            .error(R.drawable.ti)
+                            .centerCrop()
+                            .into(ivTileImage);
+                } else {
+                    ivTileImage.setVisibility(View.GONE);
+                }
             }
 
             // Status Colors and Actions visibility
