@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation Details | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            .navbar, .florra-back-btn, .detail-header .back-btn, .detail-header .action-btn, .print-quote-btn {
+                display: none !important;
+            }
+            .quotations-wrapper {
+                padding-top: 1rem !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+            </div>
+        </div>
+    </nav>
+
+    <main class="quotations-wrapper">
+        <div class="quote-detail-container">
+            
+            <div class="detail-header">
+                <a href="quotations.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+                <h1 class="detail-title">Quotation Details</h1>
+                <button type="button" class="btn btn-primary btn-sm print-quote-btn" onclick="window.print()" style="border-radius: 8px;">
+                    <i class="fa-solid fa-print"></i> Print / PDF
+                </button>
+            </div>
+
+            <!-- Product Header Card -->
+            <div class="quote-product-card">
+                <div class="quote-product-header">
+                    <div>
+                        <div class="quote-id">Loading...</div>
+                        <p>&nbsp;</p>
+                    </div>
+                    <div class="status-badge pending">
+                        <i class="fa-solid fa-clock"></i> Pending
+                    </div>
+                </div>
+                <div class="quote-card-body">
+                    <div class="quote-card-img quote-img-placeholder" style="width: 80px; height: 80px;">
+                        <i class="fa-regular fa-image"></i>
+                    </div>
+                    <div class="quote-card-info">
+                        <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Loading quotation...</h4>
+                        <p style="color: var(--text-secondary);">Please wait</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Response -->
+            <div class="detail-block">
+                <h3 class="detail-block-title"><i class="fa-solid fa-file-invoice"></i> Admin Response</h3>
+                
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary); padding: 1rem 0;">Loading response details...</p>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="detail-block">
+                <h3 class="detail-block-title">History</h3>
+                
+                <div class="history-card">
+                    <div class="history-icon">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="history-info">
+                        <h5>Quotations</h5>
+                        <h4>Enquiry Sent</h4>
+                        <p>Oct 12, 2023 • 10:30 AM</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const eqId = params.get('id');
+
+            try {
+                const list = await FlorraAPI.apiFetch('/api/admin/enquiries/');
+                const eq = eqId ? list.find(item => String(item.id) === String(eqId)) : list[0];
+                if (!eq) {
+                    FlorraAPI.showToast('Quotation not found', 'error');
+                    return;
+                }
+
+                const text = eq.message || '';
+                const getField = (label) => {
+                    const m = text.match(new RegExp(`^${label}:\\s*(.+)$`, 'mi'));
+                    return m ? m[1].trim() : '';
+                };
+
+                const product = getField('Product') || 'Tile Quotation';
+                const details = getField('Details') || getField('Room Type') || '';
+                const category = getField('Category') || '';
+                const productImg = getField('Product Image');
+                const area = getField('Total Area');
+                const dateStr = eq.created_at ? new Date(eq.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+                const prodCard = document.querySelector('.quote-product-card');
+                if (prodCard) {
+                    prodCard.querySelector('.quote-id').textContent = eq.reference || `#Q-${eq.id}`;
+                    prodCard.querySelector('.quote-product-header p').textContent = dateStr;
+
+                    const s = (eq.status || 'new').toLowerCase();
+                    const isResponded = (s === 'quoted' || s === 'resolved');
+                    const isRejected = (s === 'rejected');
+                    const badge = prodCard.querySelector('.status-badge');
+                    if (isResponded) {
+                        badge.className = 'status-badge success';
+                        badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${s === 'quoted' ? 'Responded' : 'Resolved'}`;
+                    } else if (isRejected) {
+                        badge.className = 'status-badge rejected';
+                        badge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Rejected`;
+                    } else {
+                        badge.className = 'status-badge pending';
+                        badge.innerHTML = `<i class="fa-solid fa-clock"></i> Pending`;
+                    }
+
+                    const imgEl = prodCard.querySelector('.quote-card-img');
+                    const finalProdImg = eq.product_image || productImg || '';
+                    if (imgEl && finalProdImg) {
+                        imgEl.className = 'quote-card-img';
+                        imgEl.style.cssText = `width: 80px; height: 80px; background-image: url('${FlorraAPI.getImageUrl(finalProdImg)}'); background-size: cover; background-position: center; border-radius: 8px;`;
+                        imgEl.innerHTML = '';
+                    }
+
+                    const info = prodCard.querySelector('.quote-card-info');
+                    info.innerHTML = `
+                        <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">${FlorraAPI.escapeHtml(product)}</h4>
+                        <p>${FlorraAPI.escapeHtml(details || category)}</p>
+                        ${area ? `<p>Requested Area: ${FlorraAPI.escapeHtml(area)}</p>` : ''}
+                    `;
+                }
+
+                const adminCard = document.querySelector('.admin-card');
+                if (adminCard) {
+                    const s = (eq.status || 'new').toLowerCase();
+                    const isResponded = (s === 'quoted' || s === 'resolved');
+                    const isRejected = (s === 'rejected');
+                    const hasQuote = eq.quotation_price || eq.quotation_boxes || eq.quotation_delivery_time || eq.quotation_notes;
+
+                    if (isRejected) {
+                        adminCard.innerHTML = `
+                            <div style="display:flex;align-items:flex-start;gap:0.85rem;padding:0.75rem 0;color:#b91c1c;">
+                                <i class="fa-solid fa-circle-xmark" style="font-size:1.35rem;margin-top:0.15rem;"></i>
+                                <div>
+                                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.35rem;">Quotation Rejected</div>
+                                    <p style="color:var(--text-secondary);margin:0;">${FlorraAPI.escapeHtml(eq.quotation_notes || 'This enquiry was closed by our showroom team. Please contact support for details.')}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else if (!isResponded || !hasQuote) {
+                        adminCard.innerHTML = `
+                            <div style="display:flex;align-items:flex-start;gap:0.85rem;padding:0.75rem 0;">
+                                <i class="fa-solid fa-clock" style="font-size:1.35rem;color:#b45309;margin-top:0.15rem;"></i>
+                                <div>
+                                    <div style="font-weight:700;font-size:1rem;color:#92400e;margin-bottom:0.35rem;">Pending Review</div>
+                                    <p style="color:var(--text-secondary);margin:0;">Our showroom team is reviewing your request and will respond with pricing and delivery details soon.</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const adminName = eq.admin_name || 'Florra Showroom Team';
+                        const initials = adminName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'FL';
+                        const areaNum = parseFloat(String(area || '').replace(/[^0-9.]/g, '')) || 0;
+                        const priceNum = parseFloat(String(eq.quotation_price || '').replace(/[^0-9.]/g, '')) || 0;
+                        const totalVal = (areaNum > 0 && priceNum > 0)
+                            ? `₹${(areaNum * priceNum).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                            : (eq.quotation_price ? `₹${eq.quotation_price}` : '—');
+
+                        adminCard.innerHTML = `
+                            <div class="admin-profile">
+                                <div class="admin-avatar">${FlorraAPI.escapeHtml(initials)}</div>
+                                <div>
+                                    <div class="admin-name">${FlorraAPI.escapeHtml(adminName)}</div>
+                                    <div class="admin-role">Showroom Manager</div>
+                                </div>
+                            </div>
+
+                            <div class="price-row">
+                                <span class="price-label">Price per sq.ft</span>
+                                <span class="price-val">${eq.quotation_price ? `₹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : '—'}</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">Quantity</span>
+                                <span class="price-val">${eq.quotation_boxes ? `${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : '—'}${area ? ` (${FlorraAPI.escapeHtml(area)})` : ''}</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">Est. Delivery</span>
+                                <span class="price-val success-text">${FlorraAPI.escapeHtml(eq.quotation_delivery_time || '—')}</span>
+                            </div>
+
+                            <div class="total-row">
+                                <span class="total-label">Total Estimate</span>
+                                <span class="total-amount">${FlorraAPI.escapeHtml(totalVal)}</span>
+                            </div>
+
+                            <div class="admin-note">
+                                <h5>Note</h5>
+                                <p>${FlorraAPI.escapeHtml(eq.quotation_notes || 'No additional notes provided.')}</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                const historyInfo = document.querySelector('.history-info p');
+                if (historyInfo && eq.created_at) {
+                    historyInfo.textContent = new Date(eq.created_at).toLocaleString();
+                }
+            } catch (err) {
+                FlorraAPI.showToast(err.message || 'Failed to load quotation details', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

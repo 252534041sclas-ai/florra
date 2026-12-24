@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Standard Application Navigation -->
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true" style="background: var(--bg-base); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper" style="padding-top: 5rem !important;">
+        <div class="auth-card">
+            <!-- Image Sidebar (Desktop Only) -->
+        <div class="auth-sidebar" style="background-image: url('assets/hero_bg.png');">
+            <div class="auth-sidebar-overlay">
+                <a href="index.html" class="logo" style="font-size: 2rem; margin-bottom: 2rem; text-decoration: none;">
+                    <i class="fa-solid fa-gem" style="color: #ffffff;"></i> <span class="brand-animate">Florra</span>
+                </a>
+                <h1 style="font-size: 3rem; font-weight: 600; margin-bottom: 1rem;">Welcome Back.</h1>
+                <p style="font-size: 1.1rem; max-width: 80%; line-height: 1.6; opacity: 0.9;">Resume your journey discovering the world's most luxurious surface materials curated exclusively for your vision.</p>
+            </div>
+        </div>
+
+        <!-- Authentication Form -->
+        <div class="auth-main">
+            <div class="auth-form-container">
+                <div class="auth-header">
+                    <!-- Mobile Logo -->
+                    <a href="index.html" class="auth-logo" style="display: inline-flex;">
+                        <i class="fa-solid fa-gem text-accent"></i> Florra
+                    </a>
+                    <h2>Log in</h2>
+                    <p>Enter your credentials to access your account.</p>
+                </div>
+
+                <form onsubmit="window.loginUser(event);">
+                    <div class="form-group" style="display:flex;gap:0.5rem;margin-bottom:1.25rem;background:var(--bg-alt);padding:0.35rem;border-radius:12px;border:1px solid var(--border-color);">
+                        <button type="button" id="role-customer-btn" class="btn btn-primary btn-sm" style="flex:1;border-radius:8px;" onclick="window.setLoginRole('customer')">Customer</button>
+                        <button type="button" id="role-admin-btn" class="btn btn-sm" style="flex:1;border-radius:8px;background:transparent;color:var(--text-secondary);" onclick="window.setLoginRole('admin')">Admin / Staff</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" class="auth-input" placeholder="Email" required>
+                    </div>
+
+                    <div class="form-group" style="position: relative;">
+                        <input type="password" id="password" class="auth-input" placeholder="Enter your password" required style="padding-right: 3rem !important;">
+                        <i class="fa-regular fa-eye" onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';" style="position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); cursor: pointer;"></i>
+                    </div>
+
+                    <div class="form-group auth-options" style="margin-top: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+                            <input type="checkbox" style="accent-color: var(--text-primary); width: 18px; height: 18px;"> Remember me
+                        </label>
+                        <a href="#" id="forgot-password-link" style="font-size: 0.85rem;">Forgot password?</a>
+                    </div>
+
+                    <div id="login-error" style="display:none; color:#dc2626; font-size:0.88rem; margin-bottom:0.75rem; font-weight:500;"></div>
+
+                    <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 0.5rem;">Log in</button>
+                    
+                    <div class="auth-divider">Or continue with</div>
+                    
+                    <div class="social-grid">
+                        <button type="button" class="btn-social" id="google-login-btn">
+                            <svg width="18" height="18" viewBox="0 0 48 48" style="min-width: 18px;">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg> Google
+                        </button>
+                        <button type="button" class="btn-social" onclick="FlorraAPI.showToast('Apple Sign-In is available on iOS/mobile.', 'info');">
+                            <i class="fa-brands fa-apple" style="font-size: 1.2rem;"></i> Apple
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Forgot Password Modal -->
+                <div id="reset-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
+                    <div style="background:var(--bg-base); border:1px solid var(--border-color); border-radius:16px; max-width:420px; width:100%; padding:2rem; position:relative;">
+                        <button type="button" onclick="document.getElementById('reset-modal').style.display='none'" style="position:absolute; right:1rem; top:1rem; background:none; border:none; font-size:1.2rem; color:var(--text-secondary); cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                        <h3 style="margin-bottom:0.5rem;">Reset Password</h3>
+                        <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.2rem;">Enter your registered email to receive a 6-digit OTP.</p>
+                        <div class="form-group">
+                            <input type="email" id="reset-email" class="auth-input" placeholder="Registered Email">
+                        </div>
+                        <div id="reset-step-2" style="display:none;">
+                            <div class="form-group">
+                                <input type="text" id="reset-otp" class="auth-input" placeholder="6-digit OTP">
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="reset-new-password" class="auth-input" placeholder="New Password">
+                            </div>
+                        </div>
+                        <div id="reset-msg" style="font-size:0.85rem; margin-bottom:0.8rem;"></div>
+                        <button type="button" id="reset-send-otp-btn" class="btn btn-primary" style="width:100%; padding:0.9rem;">Send OTP</button>
+                        <button type="button" id="reset-confirm-btn" class="btn btn-primary" style="display:none; width:100%; padding:0.9rem;">Reset Password</button>
+                    </div>
+                </div>
+
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="register.html">Sign up</a></p>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let loginRole = 'customer';
+        window.setLoginRole = function(role) {
+            loginRole = role;
+            const cBtn = document.getElementById('role-customer-btn');
+            const aBtn = document.getElementById('role-admin-btn');
+            if (role === 'admin') {
+                aBtn.classList.add('btn-primary');
+                aBtn.style.background = '';
+                aBtn.style.color = '';
+                cBtn.classList.remove('btn-primary');
+                cBtn.style.background = 'transparent';
+                cBtn.style.color = 'var(--text-secondary)';
+            } else {
+                cBtn.classList.add('btn-primary');
+                cBtn.style.background = '';
+                cBtn.style.color = '';
+                aBtn.classList.remove('btn-primary');
+                aBtn.style.background = 'transparent';
+                aBtn.style.color = 'var(--text-secondary)';
+            }
+        };
+
+        window.loginUser = async function(e) {
+            if (e) e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit-btn');
+
+            errEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+
+            const endpoint = loginRole === 'admin' ? '/api/admin/login/' : '/api/customer/login/';
+            try {
+                const data = await FlorraAPI.apiFetch(endpoint, {
+                    method: 'POST',
+                    auth: false,
+                    body: { email, password }
+                });
+                FlorraAPI.setSession(data);
+                if (data.role) localStorage.setItem('florra_admin_role', data.role);
+                FlorraAPI.showToast('Welcome back!', 'success');
+                if (data.user_type === 'admin' || loginRole === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    const params = new URLSearchParams(window.location.search);
+                    const next = params.get('next');
+                    window.location.href = next ? decodeURIComponent(next) : 'index.html';
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Invalid credentials';
+                errEl.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Log in';
+            }
+        };
+
+        document.getElementById('google-login-btn').addEventListener('click', async () => {
+            const email = prompt('Enter your Google email address:');
+            if (!email) return;
+            const fullName = prompt('Enter your full name (optional):') || '';
+            try {
+                const data = await FlorraAPI.apiFetch('/api/customer/google-login/', {
+                    method: 'POST',
+                    auth: false,
+                    body: { email: email.trim(), full_name: fullName.trim() }
+                });
+                FlorraAPI.setSession(data);
+                FlorraAPI.showToast('Signed in with Google!', 'success');
+                window.location.href = 'index.html';
+            } catch (err) {
+                FlorraAPI.showToast(err.message || 'Google login failed', 'error');
+            }
+        });
+
+        // Forgot Password Flow
+        document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('reset-modal').style.display = 'flex';
+        });
+
+        document.getElementById('reset-send-otp-btn').addEventListener('click', async () => {
+            const email = document.getElementById('reset-email').value.trim();
+            const msg = document.getElementById('reset-msg');
+            if (!email) { msg.style.color = '#dc2626'; msg.textContent = 'Please enter your email.'; return; }
+            try {
+                const res = await FlorraAPI.apiFetch('/api/customer/send-otp/', {
+                    method: 'POST',
+                    auth: false,
+                    body: { email, purpose: 'reset' }
+                });
+                msg.style.color = '#16a34a';
+                msg.textContent = res.message || 'OTP sent!';
+                document.getElementById('reset-step-2').style.display = 'block';
+                document.getElementById('reset-send-otp-btn').style.display = 'none';
+                document.getElementById('reset-confirm-btn').style.display = 'block';
+            } catch (err) {
+                msg.style.color = '#dc2626';
+                msg.textContent = err.message;
+            }
+        });
+
+        document.getElementById('reset-confirm-btn').addEventListener('click', async () => {
+            const email = document.getElementById('reset-email').value.trim();
+            const otp = document.getElementById('reset-otp').value.trim();
+            const new_password = document.getElementById('reset-new-password').value;
+            const msg = document.getElementById('reset-msg');
+            try {
+                const res = await FlorraAPI.apiFetch('/api/customer/reset-password-otp/', {
+                    method: 'POST',
+                    auth: false,
+                    body: { email, otp, new_password }
+                });
+                FlorraAPI.showToast(res.message || 'Password reset successfully!', 'success');
+                document.getElementById('reset-modal').style.display = 'none';
+            } catch (err) {
+                msg.style.color = '#dc2626';
+                msg.textContent = err.message;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Catalog | Florra Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+                <li><a href="admin-account.html">Account</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="admin-add-product.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Product</a>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                <div class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></div>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                <div>
+                    <h1 style="margin:0;">Manage Catalog</h1>
+                    <p style="color:var(--text-secondary);margin-top:0.3rem;">Add, edit, or remove tiles from the showroom catalog.</p>
+                </div>
+                <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+                    <input type="text" id="admin-cat-search" class="form-control" placeholder="Search tile name..." style="min-width:240px;">
+                    <a href="admin-add-product.html" class="btn btn-primary" style="white-space:nowrap;">+ Add Tile</a>
+                </div>
+            </div>
+
+            <div id="admin-cat-pills" style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;margin-bottom:1.75rem;">
+                <button type="button" class="filter-pill active" data-cat="all">All Tiles</button>
+            </div>
+
+            <div class="catalog-grid" id="adminProductGrid"></div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const grid = document.getElementById('adminProductGrid');
+            const searchInput = document.getElementById('admin-cat-search');
+            const pillsContainer = document.getElementById('admin-cat-pills');
+            let products = [];
+            let activeCategory = 'all';
+
+            function applyFilters() {
+                const q = searchInput.value.trim().toLowerCase();
+                const filtered = products.filter(p => {
+                    const cat = (p.category || '').trim().toLowerCase();
+                    const matchesCat = activeCategory === 'all' || cat === activeCategory;
+                    if (!matchesCat) return false;
+                    if (!q) return true;
+                    return (p.tile_name || '').toLowerCase().includes(q) || cat.includes(q) || (p.tile_no || '').toLowerCase().includes(q);
+                });
+                render(filtered);
+            }
+
+            function buildCategoryPills() {
+                if (!pillsContainer) return;
+                const defaultCats = ['Floor', 'Wall', 'Living', 'Bathroom', 'Kitchen', 'Bedroom', 'Parking', 'Steps', 'Roof'];
+                const counts = {};
+                products.forEach(p => {
+                    const c = (p.category || '').trim();
+                    if (!c) return;
+                    const k = c.toLowerCase();
+                    counts[k] = (counts[k] || 0) + 1;
+                });
+
+                const seen = new Set(defaultCats.map(c => c.toLowerCase()));
+                const merged = [...defaultCats];
+                products.forEach(p => {
+                    const c = (p.category || '').trim();
+                    if (c && !seen.has(c.toLowerCase())) {
+                        seen.add(c.toLowerCase());
+                        merged.push(c);
+                    }
+                });
+
+                pillsContainer.innerHTML = `<button type="button" class="filter-pill ${activeCategory === 'all' ? 'active' : ''}" data-cat="all">All Tiles (${products.length})</button>` +
+                    merged.map(c => {
+                        const k = c.toLowerCase();
+                        const cnt = counts[k] || 0;
+                        return `<button type="button" class="filter-pill ${activeCategory === k ? 'active' : ''}" data-cat="${FlorraAPI.escapeHtml(k)}">${FlorraAPI.escapeHtml(c)} (${cnt})</button>`;
+                    }).join('');
+
+                pillsContainer.querySelectorAll('.filter-pill').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeCategory = btn.getAttribute('data-cat') || 'all';
+                        pillsContainer.querySelectorAll('.filter-pill').forEach(b => b.classList.toggle('active', b === btn));
+                        applyFilters();
+                    });
+                });
+            }
+
+            function render(list) {
+                if (!list || list.length === 0) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);">No products found.</div>';
+                    return;
+                }
+                grid.innerHTML = list.map(p => `
+                    <div class="catalog-item">
+                        <div class="catalog-item-img" style="background-image:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}');"></div>
+                        <div class="catalog-item-details">
+                            <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category)} • Stock: ${p.stock}</span>
+                            <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
+                            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.8rem;">${FlorraAPI.escapeHtml(p.size)} • ${FlorraAPI.escapeHtml(p.finish)}</p>
+                            <div class="catalog-item-footer" style="gap:0.5rem;">
+                                <span class="catalog-item-price">₹${FlorraAPI.escapeHtml(p.price)}</span>
+                                <div style="display:flex;gap:0.5rem;">
+                                    <a href="admin-add-product.html?id=${p.id}" class="btn btn-outline btn-sm">Edit</a>
+                                    <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:0.4rem 0.7rem;cursor:pointer;" onclick="window.deleteProduct(${p.id})"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            window.deleteProduct = async function(id) {
+                if (!confirm('Delete this product permanently?')) return;
+                try {
+                    await FlorraAPI.apiFetch(`/api/admin/products/${id}/`, { method: 'DELETE' });
+                    FlorraAPI.showToast('Product deleted', 'success');
+                    products = products.filter(p => p.id !== id);
+                    buildCategoryPills();
+                    applyFilters();
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Delete failed', 'error');
+                }
+            };
+
+            searchInput.addEventListener('input', applyFilters);
+
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);">Loading products...</div>';
+            try {
+                products = await FlorraAPI.apiFetch('/api/admin/products/');
+                buildCategoryPills();
+                applyFilters();
+            } catch (err) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add / Edit Product | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container" style="max-width: 780px;">
+            <a href="admin-catalog.html" style="display:inline-block;margin-bottom:1rem;color:var(--text-secondary);text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Back to Catalog</a>
+            <h1 id="page-heading" style="margin-bottom: 1.5rem;">Add New Tile Product</h1>
+
+            <form id="product-form" class="account-menu-card" style="padding: 2rem; display: grid; gap: 1.2rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div>
+                        <label class="form-label">Tile Name *</label>
+                        <input type="text" id="tile_name" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Tile / Model No</label>
+                        <input type="text" id="tile_no" class="form-control" placeholder="e.g. FL-101">
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                    <div>
+                        <label class="form-label">Category *</label>
+                        <select id="category" class="form-control" required>
+                            <option value="Living">Living</option>
+                            <option value="Bathroom">Bathroom</option>
+                            <option value="Bedroom">Bedroom</option>
+                            <option value="Kitchen">Kitchen</option>
+                            <option value="Wall">Wall</option>
+                            <option value="Floor">Floor</option>
+                            <option value="Parking">Parking</option>
+                            <option value="Steps">Steps</option>
+                            <option value="Roof">Roof</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Finish *</label>
+                        <select id="finish" class="form-control" required>
+                            <option value="Glossy">Glossy</option>
+                            <option value="Matte">Matte</option>
+                            <option value="Satin">Satin</option>
+                            <option value="Rustic">Rustic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Size *</label>
+                        <input type="text" id="size" class="form-control" placeholder="e.g. 600x1200mm" required>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div>
+                        <label class="form-label">Brand Name</label>
+                        <input type="text" id="brand_name" class="form-control" placeholder="e.g. Kajaria">
+                    </div>
+                    <div>
+                        <label class="form-label">Color *</label>
+                        <input type="text" id="color" class="form-control" placeholder="e.g. White" required>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                    <div>
+                        <label class="form-label">Selling Price (₹) *</label>
+                        <input type="number" step="0.01" id="price" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Cost Price (₹)</label>
+                        <input type="number" step="0.01" id="cost_price" class="form-control" value="0">
+                    </div>
+                    <div>
+                        <label class="form-label">Stock (Boxes) *</label>
+                        <input type="number" id="stock" class="form-control" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Description</label>
+                    <textarea id="description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div>
+                    <label class="form-label">Product Image</label>
+                    <input type="file" id="image" accept="image/*" class="form-control">
+                </div>
+
+                <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
+                    <input type="checkbox" id="send_notification" style="width:18px;height:18px;">
+                    <span>Notify all customers about this product</span>
+                </label>
+
+                <button type="submit" id="save-prod-btn" class="btn btn-primary" style="padding: 1rem;">Save Product</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const params = new URLSearchParams(window.location.search);
+            const editId = params.get('id');
+
+            if (editId) {
+                document.getElementById('page-heading').textContent = 'Edit Tile Product';
+                document.getElementById('save-prod-btn').textContent = 'Update Product';
+                try {
+                    const p = await FlorraAPI.apiFetch(`/api/admin/products/${editId}/`);
+                    ['tile_name', 'tile_no', 'category', 'finish', 'size', 'brand_name', 'color', 'price', 'cost_price', 'stock', 'description'].forEach(f => {
+                        const el = document.getElementById(f);
+                        if (el && p[f] !== undefined && p[f] !== null) el.value = p[f];
+                    });
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Could not load product', 'error');
+                }
+            }
+
+            document.getElementById('product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fd = new FormData();
+                ['tile_name', 'tile_no', 'category', 'finish', 'size', 'brand_name', 'color', 'price', 'cost_price', 'stock', 'description'].forEach(f => {
+                    fd.append(f, document.getElementById(f).value);
+                });
+                fd.append('send_notification', document.getElementById('send_notification').checked ? 'true' : 'false');
+                const imgFile = document.getElementById('image').files[0];
+                if (imgFile) fd.append('image', imgFile);
+
+                const btn = document.getElementById('save-prod-btn');
+                btn.disabled = true;
+                try {
+                    if (editId) {
+                        await FlorraAPI.apiFetch(`/api/admin/products/${editId}/`, { method: 'PATCH', body: fd });
+                        FlorraAPI.showToast('Product updated!', 'success');
+                    } else {
+                        await FlorraAPI.apiFetch('/api/admin/products/add/', { method: 'POST', body: fd });
+                        FlorraAPI.showToast('Product added!', 'success');
+                    }
+                    setTimeout(() => { window.location.href = 'admin-catalog.html'; }, 600);
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Save failed', 'error');
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

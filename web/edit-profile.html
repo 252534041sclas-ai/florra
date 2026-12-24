@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Standard Application Navigation -->
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true" style="background: var(--bg-base); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper" style="padding-top: 5rem !important;">
+        <div class="auth-card" style="max-width: 600px; margin: 0 auto; height: auto; min-height: 500px;">
+            <div class="auth-main" style="width: 100% !important; padding: 4rem 3rem !important;">
+                <div class="auth-header" style="text-align: center;">
+                    <a href="account.html" style="display: inline-block; margin-bottom: 1rem; color: var(--text-secondary); text-decoration: none; font-size: 1.1rem; transition: color 0.3s; font-weight: 500;">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Account
+                    </a>
+                    <h2>Edit Profile</h2>
+                    <p style="margin-top: 0.5rem;">Update your personal information and contact details.</p>
+                </div>
+
+                <!-- Avatar Edit Widget -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-bottom: 2.5rem;">
+                    <div class="avatar-container" style="position: relative; width: 100px; height: 100px;">
+                        <input type="file" id="profile-cam-input" accept="image/*" capture="user" style="display: none;" onchange="handleProfileUpload(event)">
+                        <input type="file" id="profile-gal-input" accept="image/*" style="display: none;" onchange="handleProfileUpload(event)">
+                        
+                        <div class="avatar-circle" id="profile-pic" style="width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--bg-alt); color: var(--text-secondary); font-size: 2.5rem; border: 2px solid var(--border-color); overflow: hidden; background-size: cover; background-position: center; transition: all 0.3s;">
+                            <i class="fa-solid fa-user" id="profile-icon"></i>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.8rem; justify-content: center;">
+                        <button type="button" class="btn btn-sm badge-outline" onclick="document.getElementById('profile-cam-input').click()" style="border-radius: 20px; font-size: 0.85rem; padding: 0.4rem 0.8rem; background: var(--bg-surface); cursor: pointer; border: 1px solid var(--border-color); transition: background 0.2s;">
+                            <i class="fa-solid fa-camera"></i> Camera
+                        </button>
+                        <button type="button" class="btn btn-sm badge-outline" onclick="document.getElementById('profile-gal-input').click()" style="border-radius: 20px; font-size: 0.85rem; padding: 0.4rem 0.8rem; background: var(--bg-surface); cursor: pointer; border: 1px solid var(--border-color); transition: background 0.2s;">
+                            <i class="fa-solid fa-image"></i> Gallery
+                        </button>
+                    </div>
+                </div>
+
+                <form id="edit-profile-form">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>First Name</label>
+                            <input type="text" id="firstname" class="auth-input" placeholder="e.g. Alex" value="Alex" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Last Name</label>
+                            <input type="text" id="lastname" class="auth-input" placeholder="e.g. Morgan" value="Morgan" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Email Address</label>
+                        <input type="email" id="email" class="auth-input" placeholder="name@company.com" value="alex.morgan@florra.design" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Phone Number (Optional)</label>
+                        <input type="tel" id="phone" class="auth-input" placeholder="+1 (555) 000-0000" value="+1 (555) 902-8831">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Company/Agency (Optional)</label>
+                        <input type="text" id="company" class="auth-input" placeholder="e.g. Florra Design Group" value="Florra Design Group">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1.5rem;">Save Changes</button>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let selectedProfileFile = null;
+
+        function handleProfileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedProfileFile = file;
+                const imgUrl = URL.createObjectURL(file);
+                const profilePic = document.getElementById('profile-pic');
+                const profileIcon = document.getElementById('profile-icon');
+                profilePic.style.backgroundImage = `url('${imgUrl}')`;
+                if (profileIcon) profileIcon.style.display = 'none';
+                e.target.value = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const user = FlorraAPI.getUser();
+            if (user) {
+                const parts = (user.full_name || '').trim().split(/\s+/);
+                document.getElementById('firstname').value = parts[0] || '';
+                document.getElementById('lastname').value = parts.slice(1).join(' ') || '';
+                const emailInput = document.getElementById('email');
+                emailInput.value = user.email || '';
+                emailInput.readOnly = true;
+                document.getElementById('phone').value = user.mobile || '';
+                if (user.profile_image) {
+                    const profilePic = document.getElementById('profile-pic');
+                    const profileIcon = document.getElementById('profile-icon');
+                    profilePic.style.backgroundImage = `url('${FlorraAPI.getImageUrl(user.profile_image)}')`;
+                    if (profileIcon) profileIcon.style.display = 'none';
+                }
+            }
+
+            document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const first = document.getElementById('firstname').value.trim();
+                const last = document.getElementById('lastname').value.trim();
+                const mobile = document.getElementById('phone').value.trim();
+                const fullName = `${first} ${last}`.trim();
+
+                const fd = new FormData();
+                fd.append('full_name', fullName);
+                fd.append('mobile', mobile);
+                if (selectedProfileFile) {
+                    fd.append('profile_image', selectedProfileFile);
+                }
+
+                const btn = e.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'Saving...';
+
+                try {
+                    const res = await FlorraAPI.apiFetch('/api/customer/update-profile/', {
+                        method: 'POST',
+                        body: fd
+                    });
+                    FlorraAPI.setSession(res);
+                    FlorraAPI.showToast('Profile updated successfully!', 'success');
+                    setTimeout(() => { window.location.href = 'account.html'; }, 600);
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Update failed', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Save Changes';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

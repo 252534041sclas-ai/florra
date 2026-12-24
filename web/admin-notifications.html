@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Notifications | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-notifications.html">Notifications</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container" style="max-width: 820px;">
+            <h1 style="margin-bottom: 1.5rem;">Broadcast &amp; Admin Notifications</h1>
+
+            <form id="notif-form" class="account-menu-card" style="padding: 1.8rem; margin-bottom: 2rem; display: grid; gap: 1rem;">
+                <h3 style="margin:0;">Send Broadcast to All Customers</h3>
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;">
+                    <input type="text" id="n-title" class="form-control" placeholder="Notification Title" required>
+                    <select id="n-type" class="form-control">
+                        <option value="system">System</option>
+                        <option value="promotion">Promotion</option>
+                        <option value="announcement">Announcement</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;display:block;">Select Product (Optional)</label>
+                    <select id="n-product" class="form-control">
+                        <option value="">— General Broadcast (No specific product) —</option>
+                    </select>
+                </div>
+                <div id="n-product-preview" style="display:none;align-items:center;gap:0.9rem;padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg-alt);border:1px solid var(--border-color);">
+                    <img id="n-prod-img" src="assets/marble.png" alt="Selected tile" style="width:58px;height:58px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);">
+                    <div style="flex:1;min-width:0;">
+                        <div id="n-prod-name" style="font-weight:700;font-size:0.95rem;color:var(--text-primary);"></div>
+                        <div id="n-prod-meta" style="font-size:0.8rem;color:var(--text-secondary);"></div>
+                    </div>
+                    <button type="button" id="n-prod-clear" class="btn btn-outline btn-sm" style="white-space:nowrap;">Clear</button>
+                </div>
+                <textarea id="n-msg" class="form-control" rows="3" placeholder="Message for customers..." required></textarea>
+                <button type="submit" class="btn btn-primary" style="justify-self:start;padding:0.8rem 1.8rem;">Send Broadcast</button>
+            </form>
+
+            <div class="notifications-feed" id="admin-notif-feed"></div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const feed = document.getElementById('admin-notif-feed');
+            const prodSelect = document.getElementById('n-product');
+            const prodPreview = document.getElementById('n-product-preview');
+            const prodImg = document.getElementById('n-prod-img');
+            const prodNameEl = document.getElementById('n-prod-name');
+            const prodMetaEl = document.getElementById('n-prod-meta');
+            const titleEl = document.getElementById('n-title');
+            const msgEl = document.getElementById('n-msg');
+            let allProducts = [];
+
+            async function loadProducts() {
+                try {
+                    const data = await FlorraAPI.apiFetch('/api/admin/products/');
+                    allProducts = Array.isArray(data) ? data : (data.results || []);
+                    allProducts.sort((a, b) => String(a.tile_name || '').localeCompare(String(b.tile_name || '')));
+                    prodSelect.innerHTML = `<option value="">— General Broadcast (No specific product) —</option>` +
+                        allProducts.map(p => `<option value="${p.id}">${FlorraAPI.escapeHtml(p.tile_name)} (${FlorraAPI.escapeHtml(p.category || 'Tile')} • ₹${FlorraAPI.escapeHtml(p.price)})</option>`).join('');
+                } catch {
+                    // Keep optional selector gracefully empty
+                }
+            }
+
+            function updateProductPreview() {
+                const pid = prodSelect.value;
+                const p = allProducts.find(x => String(x.id) === String(pid));
+                if (!p) {
+                    prodPreview.style.display = 'none';
+                    return;
+                }
+                prodImg.src = FlorraAPI.getImageUrl(p.image || '');
+                prodNameEl.textContent = p.tile_name || 'Tile';
+                prodMetaEl.textContent = `${p.category || 'Tile'} • ${p.size || ''} • ₹${p.price || 0} / sq.ft`;
+                prodPreview.style.display = 'flex';
+
+                if (!titleEl.value.trim()) {
+                    titleEl.value = `Featured Tile: ${p.tile_name}`;
+                }
+                if (!msgEl.value.trim()) {
+                    msgEl.value = `Check out ${p.tile_name} (${p.size || ''} • ${p.category || ''}) now available at ₹${p.price}/sq.ft!`;
+                }
+            }
+
+            prodSelect.addEventListener('change', updateProductPreview);
+            document.getElementById('n-prod-clear').addEventListener('click', () => {
+                prodSelect.value = '';
+                updateProductPreview();
+            });
+
+            async function loadNotifs() {
+                feed.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">Loading...</p>';
+                try {
+                    const list = await FlorraAPI.apiFetch('/api/admin/notifications/');
+                    feed.innerHTML = (list || []).map(n => `
+                        <div class="notification-card">
+                            <div class="notif-icon system"><i class="fa-solid fa-bullhorn"></i></div>
+                            <div class="notif-content">
+                                <h3>${FlorraAPI.escapeHtml(n.title)}</h3>
+                                <p>${FlorraAPI.escapeHtml(n.message)}</p>
+                                <span class="notif-time">${FlorraAPI.escapeHtml(n.timestamp || '')} • ${FlorraAPI.escapeHtml(n.sent_by || 'Admin')}</span>
+                            </div>
+                        </div>
+                    `).join('') || '<p style="text-align:center;color:var(--text-secondary);">No notifications yet.</p>';
+                } catch (err) {
+                    feed.innerHTML = `<p style="color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</p>`;
+                }
+            }
+
+            document.getElementById('notif-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const selectedProd = allProducts.find(x => String(x.id) === String(prodSelect.value));
+                const body = {
+                    title: titleEl.value.trim(),
+                    message: msgEl.value.trim(),
+                    type: document.getElementById('n-type').value
+                };
+                if (selectedProd) {
+                    body.product_id = selectedProd.id;
+                }
+                try {
+                    await FlorraAPI.apiFetch('/api/admin/notifications/create/', {
+                        method: 'POST',
+                        body
+                    });
+                    FlorraAPI.showToast('Broadcast sent!', 'success');
+                    e.target.reset();
+                    prodPreview.style.display = 'none';
+                    loadNotifs();
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Broadcast failed', 'error');
+                }
+            });
+
+            await loadProducts();
+            loadNotifs();
+        });
+    </script>
+</body>
+</html>

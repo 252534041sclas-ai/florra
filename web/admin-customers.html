@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-customers.html">Customers</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <h1 style="margin-bottom: 1.5rem;">Customer Directory</h1>
+            <div class="quotations-grid" id="customers-grid"></div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const grid = document.getElementById('customers-grid');
+            const now = new Date();
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">Loading customers...</div>';
+            try {
+                const data = await FlorraAPI.apiFetch(`/api/admin/reports/customers/?month=${now.getMonth() + 1}&year=${now.getFullYear()}`);
+                const customers = data.customers || data.top_customers || [];
+                if (!customers.length) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">No customer records for this period.</div>';
+                    return;
+                }
+                grid.innerHTML = customers.map(c => `
+                    <div class="quotation-card">
+                        <div class="quote-card-header">
+                            <div>
+                                <div class="quote-id">${FlorraAPI.escapeHtml(c.customer_name || c.name || 'Customer')}</div>
+                                <div class="quote-date">${FlorraAPI.escapeHtml(c.customer_phone || c.phone || c.email || '')}</div>
+                            </div>
+                            <span class="status-badge success">${c.total_orders || c.orders || 1} Orders</span>
+                        </div>
+                        <div class="quote-card-body">
+                            <div class="quote-card-info">
+                                <h4>Total Spent: ₹${FlorraAPI.escapeHtml(c.total_spent || c.revenue || 0)}</h4>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

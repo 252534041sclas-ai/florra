@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tile Matcher | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="notifications.html" class="nav-icon-btn" aria-label="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </a>
+                <a href="login.html" class="nav-icon-btn" aria-label="Profile">
+                    <i class="fa-regular fa-user"></i>
+                </a>
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="quotations-wrapper" style="padding-top: 8rem; padding-bottom: 6rem;">
+        <div class="container scan-container">
+            
+            <div class="req-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;">
+                <a href="index.html" class="back-btn" style="text-decoration: none; color: var(--text-primary); font-size: 1.2rem;"><i class="fa-solid fa-arrow-left"></i></a>
+                <h1 style="letter-spacing: 4px; font-weight: 600; font-size: 1.5rem; margin: 0; text-align: center; flex: 1;">T I L E &nbsp; M A T C H E R</h1>
+                <div style="font-size: 1.5rem; color: var(--accent-primary); width: 60px; text-align: right;">
+                    <i class="fa-solid fa-gem"></i>
+                </div>
+            </div>
+
+            <div class="scan-desktop-layout">
+                <!-- Left Column: Primary Action -->
+                <div class="scan-main-column">
+                    <div class="scan-hero">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; background: var(--bg-alt); border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.2rem; letter-spacing: 1.5px; border: 1px solid var(--border-color);">
+                            <i class="fa-solid fa-gem" style="color: #ecc94b; margin-right: 0.5rem; font-size: 0.9rem;"></i> Florra VISION
+                        </div>
+                        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Find your perfect match</h2>
+                        <p style="font-size: 1.1rem; max-width: 80%;">Upload a high-resolution photo of a tile or a room to find similar designs instantly sourced from our massive showroom inventory using advanced Computer Vision.</p>
+                    </div>
+
+                    <div class="upload-area" id="mainUploadNode" style="padding: 5rem 2rem; position: relative;">
+                        <!-- Twin hidden API pipes -->
+                        <input type="file" id="scanCameraInput" accept="image/*" capture="environment" style="display: none;">
+                        <input type="file" id="scanGalleryInput" accept="image/*" style="display: none;">
+                        
+                        <div class="upload-icon-box" style="width: 90px; height: 90px; font-size: 2.5rem;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Submit an Image</h3>
+                        <p style="font-size: 1rem; margin-bottom: 2.5rem;">Supports Live Camera or Gallery JPG/PNG</p>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: center; max-width: 400px; margin: 0 auto;">
+                            <button type="button" id="btnCamera" class="btn-upload" style="flex: 1; padding: 1rem; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                <i class="fa-solid fa-camera" style="color: #ecc94b;"></i> Camera
+                            </button>
+                            <button type="button" id="btnGallery" class="btn-upload" style="flex: 1; padding: 1rem; font-size: 1.1rem; cursor: pointer; background: var(--text-primary); color: var(--bg-base); display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                <i class="fa-solid fa-image"></i> Gallery
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Ancillary Info -->
+                <div class="scan-side-column">
+                    
+                    <div class="recent-scans-header">
+                        <h3 style="font-size: 1.2rem;">Recent Matches</h3>
+                        <a href="#">View All</a>
+                    </div>
+
+                    <div class="scans-scroller">
+                        <!-- Scan 1 -->
+                        <div class="scan-card">
+                            <div class="scan-thumb scan-bg-1">
+                                <div class="scan-shape-circle"></div>
+                            </div>
+                            <h5>Marble Hexagon</h5>
+                        </div>
+                        
+                        <!-- Scan 2 -->
+                        <div class="scan-card">
+                            <div class="scan-thumb scan-bg-2">
+                                <div class="scan-shape-square"></div>
+                            </div>
+                            <h5>Beige Ceramic</h5>
+                        </div>
+
+                        <!-- Scan 3 -->
+                        <div class="scan-card">
+                            <div class="scan-thumb scan-bg-3">
+                                <div class="scan-shape-circle"></div>
+                            </div>
+                            <h5>Slate Grey</h5>
+                        </div>
+                        
+                        <!-- Scan 4 -->
+                        <div class="scan-card">
+                            <div class="scan-thumb" style="background: var(--bg-alt); border: 1px dashed var(--border-color);">
+                                <i class="fa-solid fa-image" style="color: var(--text-secondary); font-size: 1.5rem;"></i>
+                            </div>
+                            <h5 style="color: var(--text-secondary);">14 Feb 2026</h5>
+                        </div>
+                    </div>
+
+                    <div class="scan-tips-box" style="margin-top: 3rem; background: rgba(59, 130, 246, 0.05); border-color: rgba(59, 130, 246, 0.2);">
+                        <div class="tip-icon" style="background: rgba(59, 130, 246, 0.1);">
+                            <i class="fa-regular fa-lightbulb" style="color: #3b82f6;"></i>
+                        </div>
+                        <div class="scan-tips-content">
+                            <h4 style="color: #3b82f6;">Pro Scanning Tips</h4>
+                            <p>Ensure the tile is well-lit and centered. Avoid glare or heavy shadows for the tightest inventory feature matching possible.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Native Device Hook Engine -->
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadArea = document.getElementById('mainUploadNode');
+            const initialUploadHtml = uploadArea ? uploadArea.innerHTML : '';
+
+            function bindInputs() {
+                const camInput = document.getElementById('scanCameraInput');
+                const galInput = document.getElementById('scanGalleryInput');
+                const btnCam = document.getElementById('btnCamera');
+                const btnGal = document.getElementById('btnGallery');
+
+                if (btnCam && camInput) btnCam.addEventListener('click', () => camInput.click());
+                if (btnGal && galInput) btnGal.addEventListener('click', () => galInput.click());
+                if (camInput) camInput.addEventListener('change', handleFileSelection);
+                if (galInput) galInput.addEventListener('change', handleFileSelection);
+            }
+
+            function renderScanResults(matches, previewUrl) {
+                const top = matches[0];
+                const cardsHtml = matches.map((m) => {
+                    const pct = Math.min(99, Math.max(50, Math.round((m.similarity_score || 0.8) * 100)));
+                    const badgeColor = m.match_type === 'EXACT MATCH' ? '#16a34a' : (m.match_type === 'SIMILAR' ? '#2563eb' : '#d97706');
+                    return `
+                        <div class="catalog-item" style="margin:0;text-align:left;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:var(--bg-surface);display:flex;flex-direction:column;">
+                            <div onclick="window.location.href='product-detail.html?id=${m.id}'" style="height:150px;background:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(m.image))}') center/cover;position:relative;cursor:pointer;">
+                                <span style="position:absolute;top:10px;left:10px;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.92);color:${badgeColor};box-shadow:0 2px 8px rgba(0,0,0,0.12);">${FlorraAPI.escapeHtml(m.match_type || 'MATCH')} • ${pct}%</span>
+                            </div>
+                            <div style="padding:0.9rem;display:flex;flex-direction:column;gap:0.35rem;flex:1;">
+                                <span style="font-size:0.72rem;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">${FlorraAPI.escapeHtml(m.category || 'Tile')} • ${FlorraAPI.escapeHtml(m.size || '')}</span>
+                                <h4 style="margin:0;font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${FlorraAPI.escapeHtml(m.tile_name)}</h4>
+                                <div style="height:4px;background:var(--bg-alt);border-radius:99px;overflow:hidden;margin:4px 0;">
+                                    <div style="width:${pct}%;height:100%;background:${badgeColor};border-radius:99px;"></div>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:0.4rem;">
+                                    <span style="font-weight:700;font-size:0.95rem;">₹${FlorraAPI.escapeHtml(m.price)} / sq.ft</span>
+                                    <div style="display:flex;gap:6px;">
+                                        <a href="product-detail.html?id=${m.id}" class="btn btn-primary btn-sm" style="padding:0.35rem 0.7rem;font-size:0.76rem;">View</a>
+                                        <a href="request-quotation.html?id=${m.id}" class="btn btn-outline btn-sm" style="padding:0.35rem 0.65rem;font-size:0.76rem;">Quote</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                uploadArea.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:1rem;justify-content:center;margin-bottom:1.25rem;flex-wrap:wrap;">
+                        ${previewUrl ? `<img src="${previewUrl}" alt="Scanned tile" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:2px solid #22c55e;">` : ''}
+                        <div style="text-align:left;">
+                            <div style="font-size:0.8rem;font-weight:700;color:#22c55e;text-transform:uppercase;letter-spacing:0.5px;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Vision Complete</div>
+                            <h3 style="font-size:1.35rem;margin:2px 0;">${matches.length} Recommended Tile${matches.length > 1 ? 's' : ''}</h3>
+                            <p style="font-size:0.88rem;margin:0;color:var(--text-secondary);">Top Match: <strong>${FlorraAPI.escapeHtml(top.tile_name)}</strong> (${Math.round((top.similarity_score || 0.85) * 100)}%)</p>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:1.5rem;max-height:460px;overflow-y:auto;padding-right:4px;">${cardsHtml}</div>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                        <a href="product-detail.html?id=${top.id}" class="btn btn-primary" style="padding: 0.85rem 2rem; text-decoration: none;">View Top Match</a>
+                        <button type="button" id="scan-again-btn" class="btn btn-outline" style="padding: 0.85rem 1.5rem;">Scan Another</button>
+                    </div>
+                `;
+
+                const resetBtn = document.getElementById('scan-again-btn');
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', () => {
+                        sessionStorage.removeItem('florra_last_scan_result');
+                        uploadArea.innerHTML = initialUploadHtml;
+                        bindInputs();
+                    });
+                }
+            }
+
+            async function handleFileSelection(e) {
+                if (!e.target.files || !e.target.files[0]) return;
+                const file = e.target.files[0];
+
+                uploadArea.innerHTML = `
+                    <div class="upload-icon-box" style="width: 90px; height: 90px; font-size: 2.5rem; border: 2px solid #ecc94b; animation: uploadPulse 1.5s infinite;">
+                        <i class="fa-solid fa-microchip" style="color: #ecc94b; font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #ecc94b;">Analyzing Image...</h3>
+                    <p style="font-size: 1rem; margin-bottom: 1.5rem;">Scanning ${FlorraAPI.escapeHtml(file.name)} using Florra Vision AI</p>
+                `;
+
+                const fd = new FormData();
+                fd.append('image', file);
+
+                try {
+                    const matches = await FlorraAPI.apiFetch('/api/ai/scan-tile/', {
+                        method: 'POST',
+                        body: fd
+                    });
+
+                    if (!matches || matches.length === 0) {
+                        throw new Error('No matching tiles found in inventory.');
+                    }
+
+                    const previewUrl = URL.createObjectURL(file);
+                    const top = matches[0];
+
+                    // Persist scan results in sessionStorage so Back navigation restores them
+                    try {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            try {
+                                sessionStorage.setItem('florra_last_scan_result', JSON.stringify({
+                                    matches,
+                                    previewUrl: reader.result
+                                }));
+                            } catch {}
+                        };
+                        reader.readAsDataURL(file);
+                    } catch {}
+
+                    // Save to recent scans in localStorage
+                    try {
+                        const history = JSON.parse(localStorage.getItem('florra_recent_scans') || '[]');
+                        history.unshift({
+                            id: top.id,
+                            tile_name: top.tile_name,
+                            price: top.price,
+                            image: FlorraAPI.getImageUrl(top.image),
+                            score: Math.round((top.similarity_score || 0.85) * 100),
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        localStorage.setItem('florra_recent_scans', JSON.stringify(history.slice(0, 6)));
+                        renderRecentScans();
+                    } catch {}
+
+                    renderScanResults(matches, previewUrl);
+                } catch (err) {
+                    uploadArea.innerHTML = `
+                        <div class="upload-icon-box" style="width: 72px; height: 72px; font-size: 2rem; background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.2);">
+                            <i class="fa-solid fa-triangle-exclamation" style="color: #dc2626;"></i>
+                        </div>
+                        <h3 style="font-size: 1.3rem; margin-bottom: 0.4rem; color: #dc2626;">Scan Failed</h3>
+                        <p style="font-size: 0.95rem; margin-bottom: 1.5rem;">${FlorraAPI.escapeHtml(err.message || 'Could not match image.')}</p>
+                        <button type="button" id="scan-again-btn" class="btn btn-primary" style="padding: 0.85rem 2rem;">Try Another Photo</button>
+                    `;
+                }
+
+                const resetBtn = document.getElementById('scan-again-btn');
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', () => {
+                        uploadArea.innerHTML = initialUploadHtml;
+                        bindInputs();
+                    });
+                }
+            }
+
+            function renderRecentScans() {
+                const scroller = document.querySelector('.scans-scroller');
+                if (!scroller) return;
+                try {
+                    const history = JSON.parse(localStorage.getItem('florra_recent_scans') || '[]');
+                    if (history.length > 0) {
+                        scroller.innerHTML = history.map(h => `
+                            <a href="product-detail.html?id=${h.id}" class="scan-card" style="text-decoration:none;color:inherit;">
+                                <div class="scan-thumb" style="background-image:url('${FlorraAPI.escapeHtml(h.image)}');background-size:cover;background-position:center;"></div>
+                                <h5 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${FlorraAPI.escapeHtml(h.tile_name)} (${h.score}%)</h5>
+                            </a>
+                        `).join('');
+                    }
+                } catch {}
+            }
+
+            if (uploadArea) {
+                bindInputs();
+                renderRecentScans();
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem('florra_last_scan_result') || 'null');
+                    if (saved && Array.isArray(saved.matches) && saved.matches.length > 0) {
+                        renderScanResults(saved.matches, saved.previewUrl);
+                    }
+                } catch {}
+            }
+        });
+    </script>
+</body>
+</html>

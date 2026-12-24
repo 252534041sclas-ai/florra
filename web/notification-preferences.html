@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Preferences | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input:checked + .toggle-slider {
+            background-color: var(--text-primary);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+        .pref-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            animation: authFadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .pref-row:nth-child(1) { animation-delay: 0.1s; }
+        .pref-row:nth-child(2) { animation-delay: 0.2s; }
+        .pref-row:nth-child(3) { animation-delay: 0.3s; }
+        .pref-row:nth-child(4) { animation-delay: 0.4s; }
+        
+        .pref-row:last-of-type {
+            border-bottom: none;
+            margin-bottom: 2rem;
+        }
+        .pref-info {
+            padding-right: 1.5rem;
+        }
+        .pref-info h4 {
+            margin: 0 0 0.4rem 0;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+        .pref-info p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Standard Application Navigation -->
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true" style="background: var(--bg-base); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper" style="padding-top: 5rem !important;">
+        <div class="auth-card" style="max-width: 650px; margin: 0 auto; height: auto; min-height: 500px;">
+            <div class="auth-main" style="width: 100% !important; padding: 4rem 3rem !important;">
+                <div class="auth-header" style="text-align: center;">
+                    <a href="account.html" style="display: inline-block; margin-bottom: 1rem; color: var(--text-secondary); text-decoration: none; font-size: 1.1rem; transition: color 0.3s; font-weight: 500;">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Account
+                    </a>
+                    <h2>Notification Preferences</h2>
+                    <p style="margin-top: 0.5rem;">Control when and how you receive alerts from us.</p>
+                </div>
+
+                <form id="notif-pref-form">
+                    
+                    <div class="pref-list">
+                        <!-- Preference 1 -->
+                        <div class="pref-row">
+                            <div class="pref-info">
+                                <h4>Order & Quotes Updates</h4>
+                                <p>Get real-time updates when a quotation is approved or an order ships.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- Preference 2 -->
+                        <div class="pref-row">
+                            <div class="pref-info">
+                                <h4>New Product Arrivals</h4>
+                                <p>Be the first to know when exclusive new tiles and marbles arrive in the catalog.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- Preference 3 -->
+                        <div class="pref-row">
+                            <div class="pref-info">
+                                <h4>Promotional Offers</h4>
+                                <p>Receive special discounts, bulk volume offers, and seasonal deals.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- Preference 4 -->
+                        <div class="pref-row">
+                            <div class="pref-info">
+                                <h4>SMS Alerts</h4>
+                                <p>For urgent alerts regarding high-value orders and showroom appointments.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem; font-size: 1.1rem;">Save Preferences</button>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('notif-pref-form');
+            if (!form) return;
+            const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+            try {
+                const saved = JSON.parse(localStorage.getItem('florra_notif_prefs') || 'null');
+                if (Array.isArray(saved)) {
+                    checkboxes.forEach((cb, i) => {
+                        if (saved[i] !== undefined) cb.checked = Boolean(saved[i]);
+                    });
+                }
+            } catch {}
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const vals = Array.from(checkboxes).map(cb => cb.checked);
+                localStorage.setItem('florra_notif_prefs', JSON.stringify(vals));
+                FlorraAPI.showToast('Notification preferences saved!', 'success');
+                setTimeout(() => { window.location.href = 'account.html'; }, 600);
+            });
+        });
+    </script>
+</body>
+</html>

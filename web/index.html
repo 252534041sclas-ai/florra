@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Florra | Premium Tile Studio</title>
+    <meta name="description" content="Discover exquisite marble, ceramic, and porcelain tiles for luxury interiors.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="notifications.html" class="nav-icon-btn" aria-label="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </a>
+                <a href="login.html" class="nav-icon-btn" aria-label="Profile">
+                    <i class="fa-regular fa-user"></i>
+                </a>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero" id="home" style="background-image: url('assets/hero_home.jpg') !important;">
+        <div class="hero-overlay"></div>
+        <div class="container hero-container">
+            <div class="hero-content glass-panel-light">
+                <h1 class="fade-up">Elevate Your Space with <span class="text-accent">Premium Tiles</span></h1>
+                <p class="fade-up delay-1">Explore our latest tile collections and designs for extraordinary interiors.</p>
+                
+                <!-- Hero Search Integration -->
+                <div class="hero-search fade-up delay-2" style="margin: 2rem 0; position: relative; max-width: 550px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); z-index: 5;"></i>
+                    <input type="text" id="home-search" placeholder="Search collections, sizes, or materials..." style="width: 100%; padding: 1.15rem 7.5rem 1.15rem 3rem; border-radius: 50px; border: 1px solid var(--border-color); font-size: 0.98rem; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-md);">
+                    <button class="btn btn-primary" style="position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); border-radius: 50px; padding: 0.78rem 1.45rem; white-space: nowrap;" onclick="const q = document.getElementById('home-search').value; window.location.href='catalog.html?q=' + encodeURIComponent(q);">Search</button>
+                </div>
+
+                <div class="hero-cta fade-up delay-2">
+                    <a href="catalog.html" class="btn btn-primary" style="white-space: nowrap;">View Full Catalog <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                    <a href="#contact" class="btn btn-outline" style="white-space: nowrap;">Request Samples</a>
+                </div>
+            </div>
+        </div>
+        <a href="#collections" class="hero-scroll-cue" aria-label="Scroll to collections">
+            <span class="scroll-cue-mouse"><span class="scroll-cue-wheel"></span></span>
+            <span class="scroll-cue-text">Scroll</span>
+        </a>
+    </header>
+
+    <!-- Quick Actions Row -->
+    <section class="quick-actions" style="padding: 1.5rem 0; background: var(--bg-alt); border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <div class="actions-scroll-container">
+                <a href="calculator.html" class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-calculator"></i></div>
+                    <span>Calculator</span>
+                </a>
+                <a href="scan.html" class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-qrcode"></i></div>
+                    <span>Scan Image</span>
+                </a>
+                <a href="favorites.html" class="action-card action-card-dark">
+                    <div class="action-icon"><i class="fa-solid fa-heart"></i></div>
+                    <span>Favorites</span>
+                </a>
+                <a href="chatbot.html" class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-robot"></i></div>
+                    <span>AI Chatbot</span>
+                </a>
+                <a href="help-support.html" class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-headset"></i></div>
+                    <span>Support</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="services" id="collections" style="padding-top: 3rem;">
+        <div class="container">
+            <div class="section-header">
+                <div class="header-left">
+                    <h2>Our <span class="text-accent">Collections</span></h2>
+                    <span class="badge">CATEGORIES</span>
+                </div>
+                <p>Curated materials designed to bring your architectural vision to life.</p>
+            </div>
+
+            <div class="services-grid">
+                <!-- Using the 4 generated 4K images for the web layout -->
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/floor.png');"></div>
+                    <div class="card-content">
+                        <h3>Floor Tiles</h3>
+                        <p>Ceramic, Vitrified and natural stone perfect for statement floors.</p>
+                        <a href="catalog.html?category=Floor" class="link-btn">Explore Floor Tiles <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/marble.png');"></div>
+                    <div class="card-content">
+                        <h3>Wall Tiles</h3>
+                        <p>PGVT, Mosaic and hand-glazed tiles to add warmth and character to any space.</p>
+                        <a href="catalog.html?category=Wall" class="link-btn">Explore Wall Tiles <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/bathroom.png');"></div>
+                    <div class="card-content">
+                        <h3>Bathroom</h3>
+                        <p>Anti-skid, Sanitary and water-resistant luxury surfaces.</p>
+                        <a href="catalog.html?category=Bathroom" class="link-btn">Explore Bathroom <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/kitchen.png');"></div>
+                    <div class="card-content">
+                        <h3>Kitchen</h3>
+                        <p>Seamless, modern, and highly durable surfaces for backsplashes and counters.</p>
+                        <a href="catalog.html?category=Kitchen" class="link-btn">Explore Kitchen <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/bedroom.png');"></div>
+                    <div class="card-content">
+                        <h3>Bedroom</h3>
+                        <p>Warm, luxurious wood-look and porcelain textures engineered for ultimate comfort.</p>
+                        <a href="catalog.html?category=Bedroom" class="link-btn">Explore Bedroom <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/living.png');"></div>
+                    <div class="card-content">
+                        <h3>Living Room</h3>
+                        <p>Expansive, premium large-format slabs built explicitly for high-end lifestyle areas.</p>
+                        <a href="catalog.html?category=Living" class="link-btn">Explore Living Room <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/parking.png');"></div>
+                    <div class="card-content">
+                        <h3>Parking</h3>
+                        <p>Ultra-durable, heavy-duty anti-skid surfaces structurally engineered for high load impacts.</p>
+                        <a href="catalog.html?category=Parking" class="link-btn">Explore Parking <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="service-card hover-lift">
+                    <div class="card-image" style="background-image: url('assets/steps.png');"></div>
+                    <div class="card-content">
+                        <h3>Steps</h3>
+                        <p>Seamless bullnose step tiles meticulously designed for elegant indoor and exterior descents.</p>
+                        <a href="catalog.html?category=Steps" class="link-btn">Explore Steps <i
+                                class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section" id="contact">
+        <div class="container">
+            <div class="cta-content glass-card-solid">
+                <h2>Design Your Dream Space</h2>
+                <p>Schedule a personalized consultation with our material experts at our flagship showroom.</p>
+                <form class="cta-form" id="home-consult-form">
+                    <input type="text" id="consult-name" placeholder="Your Name" required class="form-input">
+                    <input type="email" id="consult-email" placeholder="Your Email address" required class="form-input">
+                    <button type="submit" class="btn btn-primary">Book Now</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">
+                    <i class="fa-solid fa-gem"></i> Florra
+                </a>
+                <p>Curators of the world's finest architectural surfaces.</p>
+            </div>
+            <div class="footer-links">
+                <div class="link-group">
+                    <h4>Collections</h4>
+                    <a href="#">Floor Tiles</a>
+                    <a href="#">Wall Tiles</a>
+                    <a href="#">Bathroom</a>
+                    <a href="#">Kitchen</a>
+                </div>
+                <div class="link-group">
+                    <h4>Showroom</h4>
+                    <a href="#">Locations</a>
+                    <a href="#">Book Appointment</a>
+                    <a href="#">Virtual Tour</a>
+                </div>
+                <div class="link-group">
+                    <h4>Support</h4>
+                    <a href="#">Care Guide</a>
+                    <a href="#">Installation</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Florra. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-pinterest"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="script.js?v=4"></script>
+    <script>
+        document.getElementById('home-consult-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('consult-name').value.trim();
+            const email = document.getElementById('consult-email').value.trim();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Booking...';
+            try {
+                await FlorraAPI.apiFetch('/api/admin/enquiries/create/', {
+                    method: 'POST',
+                    body: {
+                        customer_name: name,
+                        phone: 'Web Consultation',
+                        customer_email: email,
+                        message: `Showroom Consultation Request from Web\nName: ${name}\nEmail: ${email}`,
+                        status: 'new',
+                        reference: `CONSULT-${Date.now()}`
+                    }
+                });
+                FlorraAPI.showToast('Consultation request sent! Our team will contact you soon.', 'success');
+                e.target.reset();
+            } catch (err) {
+                FlorraAPI.showToast(err.message || 'Could not submit request', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Book Now';
+            }
+        });
+    </script>
+</body>
+
+</html>

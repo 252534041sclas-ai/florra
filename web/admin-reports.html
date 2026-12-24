@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Reports | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                <h1 style="margin:0;">Monthly Sales Reports</h1>
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <select id="rep-month" class="form-control" style="width:130px;"></select>
+                    <input type="number" id="rep-year" class="form-control" style="width:100px;">
+                    <button id="export-pdf-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:2rem;">
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Total Revenue</small><h2 id="r-rev">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Estimated Profit</small><h2 id="r-profit" style="color:#16a34a;">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Confirmed Orders</small><h2 id="r-orders">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Conversion Rate</small><h2 id="r-conv">—</h2></div>
+            </div>
+
+            <div class="account-menu-card" style="padding:1.5rem;margin-bottom:2rem;">
+                <h3 style="margin-bottom:0.5rem;"><i class="fa-solid fa-sparkles" style="color:#ecc94b;"></i> AI Business Insight</h3>
+                <p id="r-insight" style="color:var(--text-secondary);margin:0;">Loading insight...</p>
+            </div>
+
+            <div class="account-menu-card" style="padding:1.5rem;">
+                <h3 style="margin-bottom:1rem;">Top Selling Products</h3>
+                <div id="r-bestsellers" style="display:grid;gap:0.6rem;">Loading...</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const now = new Date();
+            const monthSel = document.getElementById('rep-month');
+            const yearInput = document.getElementById('rep-year');
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            monthSel.innerHTML = months.map((m, i) => `<option value="${i+1}">${m}</option>`).join('');
+            monthSel.value = String(now.getMonth() + 1);
+            yearInput.value = String(now.getFullYear());
+
+            async function loadReports() {
+                const m = monthSel.value;
+                const y = yearInput.value;
+                try {
+                    const [sum, ana] = await Promise.all([
+                        FlorraAPI.apiFetch(`/api/admin/reports/summary/?month=${m}&year=${y}`),
+                        FlorraAPI.apiFetch(`/api/admin/reports/analytics/?month=${m}&year=${y}`)
+                    ]);
+                    document.getElementById('r-rev').textContent = `₹${sum.summary.total_revenue}`;
+                    document.getElementById('r-profit').textContent = `₹${sum.summary.profit}`;
+                    document.getElementById('r-orders').textContent = sum.summary.confirmed_orders;
+                    document.getElementById('r-conv').textContent = `${sum.summary.conversion_percentage}%`;
+                    document.getElementById('r-insight').textContent = sum.insights.ai_insight;
+
+                    const bs = ana.best_sellers || [];
+                    document.getElementById('r-bestsellers').innerHTML = bs.length
+                        ? bs.map(b => `<div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px solid var(--border-color);"><span>${FlorraAPI.escapeHtml(b.name)}</span><strong>${b.total_qty} boxes</strong></div>`).join('')
+                        : '<p style="color:var(--text-secondary);">No sales recorded for this month.</p>';
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Failed to load reports', 'error');
+                }
+            }
+
+            document.getElementById('export-pdf-btn').addEventListener('click', () => {
+                window.open(`${FlorraAPI.API_BASE_URL}/api/admin/reports/export-pdf/?year=${yearInput.value}`, '_blank');
+            });
+
+            monthSel.addEventListener('change', loadReports);
+            yearInput.addEventListener('change', loadReports);
+            loadReports();
+        });
+    </script>
+</body>
+</html>

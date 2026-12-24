@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Top Navigation Bar -->
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="notifications.html" class="nav-icon-btn active" aria-label="Notifications">
+                    <i class="fa-solid fa-bell"></i> <!-- Solid icon since we are currently on the page -->
+                    <span class="notification-badge"></span>
+                </a>
+                <a href="login.html" class="nav-icon-btn" aria-label="Profile">
+                    <i class="fa-regular fa-user"></i>
+                </a>
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header & Routing -->
+    <header class="page-header" style="padding-top: 6.5rem; padding-bottom: 2.5rem; background: var(--bg-alt); border-bottom: 1px solid var(--border-color);">
+        <div class="container" style="position: relative; display: flex; align-items: center; justify-content: center;">
+            <h1 style="font-size: 1.8rem; font-weight: 700; margin: 0; text-align: center;">Notifications</h1>
+            <button id="mark-all-read" class="btn btn-outline" style="position: absolute; right: 0; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.85rem;">
+                <i class="fa-solid fa-check-double"></i> Mark all read
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Centralized Body -->
+    <main style="padding: 3rem 0; min-height: 60vh;">
+        <div class="container" style="max-width: 800px;">
+            
+            <!-- Web Style Tabs -->
+            <div class="notification-tabs">
+                <button class="tab-btn active" data-filter="all">All</button>
+                <button class="tab-btn" data-filter="quotation">Quotations</button>
+                <button class="tab-btn" data-filter="system">System</button>
+            </div>
+
+            <!-- Notifications Feed container -->
+            <div class="notifications-feed">
+                
+                <div class="notification-card unread" data-type="system">
+                    <div class="notif-icon system">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <div class="notif-content">
+                        <h3>Welcome to Florra</h3>
+                        <p>Explore our latest architectural surfaces curated exclusively for premium interiors.</p>
+                        <span class="notif-time">Just now</span>
+                    </div>
+                    <div class="unread-dot"></div>
+                </div>
+
+                <div class="notification-card unread" data-type="quotation">
+                    <div class="notif-icon quotation">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <div class="notif-content">
+                        <h3>Quotation Updated</h3>
+                        <p>Your quotation request for <strong>Statuario Classic Marble</strong> has been processed by our team.</p>
+                        <span class="notif-time">2 hours ago</span>
+                    </div>
+                    <div class="unread-dot"></div>
+                </div>
+
+                <div class="notification-card" data-type="system">
+                    <div class="notif-icon system">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div class="notif-content">
+                        <h3>Delivery Successful</h3>
+                        <p>Your sample order #AH-9204 has been delivered to your flagship office location.</p>
+                        <span class="notif-time">Yesterday</span>
+                    </div>
+                </div>
+
+                <div class="notification-card" data-type="quotation">
+                    <div class="notif-icon quotation">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="notif-content">
+                        <h3>Payment Received</h3>
+                        <p>We've received your upfront wire transfer. Dispatching your full architectural order tomorrow.</p>
+                        <span class="notif-time">Mar 18, 2026</span>
+                    </div>
+                </div>
+
+                <div class="notification-card" data-type="system">
+                    <div class="notif-icon system">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <div class="notif-content">
+                        <h3>New Collection Unveiled!</h3>
+                        <p>Be the first to step into our 2026 Spring Quartzite lineup. Limited stock readily available.</p>
+                        <span class="notif-time">Mar 15, 2026</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: var(--bg-alt); padding: 4rem 0 2rem; border-top: 1px solid var(--border-color);">
+        <div class="container footer-container" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+            <div class="footer-brand">
+                <a href="#" class="logo" style="margin-bottom: 1rem; display: block;">
+                    <i class="fa-solid fa-gem"></i> Florra
+                </a>
+                <p style="color: var(--text-secondary); max-width: 300px;">Curators of the world's finest architectural surfaces.</p>
+            </div>
+        </div>
+        <div class="container footer-bottom" style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+            <p>&copy; 2026 Florra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+
+            const feed = document.querySelector('.notifications-feed');
+            const tabs = document.querySelectorAll('.notification-tabs .tab-btn');
+            const markAllBtn = document.getElementById('mark-all-read');
+            let allNotifs = [];
+            let activeFilter = 'all';
+
+            function renderNotifications() {
+                const filtered = allNotifs.filter(n => activeFilter === 'all' || (n.notification_type || '').toLowerCase() === activeFilter);
+                if (filtered.length === 0) {
+                    feed.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text-secondary);font-weight:600;">No notifications yet.</div>';
+                    return;
+                }
+
+                feed.innerHTML = filtered.map(n => {
+                    const isQuote = (n.notification_type || '').toLowerCase() === 'quotation';
+                    const unreadCls = n.is_read ? '' : 'unread';
+                    const iconCls = isQuote ? 'fa-file-invoice' : 'fa-gem';
+                    const typeCls = isQuote ? 'quotation' : 'system';
+                    return `
+                        <div class="notification-card ${unreadCls}" data-id="${n.id}" data-type="${FlorraAPI.escapeHtml(typeCls)}" style="cursor:pointer;">
+                            <div class="notif-icon ${typeCls}">
+                                <i class="fa-solid ${iconCls}"></i>
+                            </div>
+                            <div class="notif-content">
+                                <h3>${FlorraAPI.escapeHtml(n.title)}</h3>
+                                <p>${FlorraAPI.escapeHtml(n.message)}</p>
+                                <span class="notif-time">${FlorraAPI.escapeHtml(n.time_ago || '')}</span>
+                            </div>
+                            ${n.is_read ? '' : '<div class="unread-dot"></div>'}
+                        </div>
+                    `;
+                }).join('');
+
+                feed.querySelectorAll('.notification-card.unread').forEach(card => {
+                    card.addEventListener('click', async () => {
+                        const id = Number(card.getAttribute('data-id'));
+                        try {
+                            await FlorraAPI.apiFetch('/api/customer/notifications/', {
+                                method: 'PATCH',
+                                body: { id }
+                            });
+                            card.classList.remove('unread');
+                            const dot = card.querySelector('.unread-dot');
+                            if (dot) dot.remove();
+                            const item = allNotifs.find(x => x.id === id);
+                            if (item) item.is_read = true;
+                        } catch {}
+                    });
+                });
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeFilter = tab.getAttribute('data-filter') || 'all';
+                    renderNotifications();
+                });
+            });
+
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', async () => {
+                    try {
+                        await FlorraAPI.apiFetch('/api/customer/notifications/mark-all-read/', { method: 'POST' });
+                        allNotifs.forEach(n => { n.is_read = true; });
+                        renderNotifications();
+                        FlorraAPI.showToast('All notifications marked as read', 'success');
+                    } catch (err) {
+                        FlorraAPI.showToast(err.message || 'Failed to mark all read', 'error');
+                    }
+                });
+            }
+
+            feed.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text-secondary);">Loading notifications...</div>';
+            try {
+                allNotifs = await FlorraAPI.apiFetch('/api/customer/notifications/');
+                renderNotifications();
+            } catch (err) {
+                feed.innerHTML = `<div style="text-align:center;padding:3rem;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

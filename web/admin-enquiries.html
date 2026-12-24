@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enquiries | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+                <h1 style="margin:0;">Customer Enquiries &amp; Quotations</h1>
+                <input type="text" id="eq-search" class="form-control" placeholder="Search customer..." style="max-width:260px;">
+            </div>
+
+            <div class="quotation-filters" style="margin-bottom:2rem;">
+                <button class="quote-pill active" data-status="">All</button>
+                <button class="quote-pill" data-status="new">Pending</button>
+                <button class="quote-pill" data-status="quoted">Responded</button>
+                <button class="quote-pill" data-status="follow_up">Follow-up</button>
+                <button class="quote-pill" data-status="resolved">Resolved</button>
+            </div>
+
+            <div class="quotations-grid" id="admin-eq-grid"></div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const grid = document.getElementById('admin-eq-grid');
+            const searchEl = document.getElementById('eq-search');
+            const pills = document.querySelectorAll('.quote-pill');
+            let statusFilter = '';
+
+            async function load() {
+                const params = new URLSearchParams();
+                if (statusFilter) params.set('status', statusFilter);
+                if (searchEl.value.trim()) params.set('search', searchEl.value.trim());
+
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">Loading enquiries...</div>';
+                try {
+                    const list = await FlorraAPI.apiFetch(`/api/admin/enquiries/?${params.toString()}`);
+                    if (!list || list.length === 0) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">No enquiries found.</div>';
+                        return;
+                    }
+                    grid.innerHTML = list.map(eq => {
+                        const dateStr = eq.created_at ? new Date(eq.created_at).toLocaleDateString() : '';
+                        const st = (eq.status || 'new').toLowerCase();
+                        const isResponded = st === 'quoted' || st === 'resolved';
+                        const isRejected = st === 'rejected';
+                        const badgeCls = isResponded ? 'success' : (isRejected ? 'rejected' : 'pending');
+                        const badgeIcon = isResponded ? 'fa-circle-check' : (isRejected ? 'fa-circle-xmark' : 'fa-clock');
+                        const badgeLabel = isResponded ? (st === 'resolved' ? 'Resolved' : 'Responded') : (isRejected ? 'Rejected' : 'Pending');
+
+                        const quoteSummary = isResponded && (eq.quotation_price || eq.quotation_boxes || eq.quotation_delivery_time)
+                            ? `<div style="margin-top:0.65rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(22,163,74,0.1);color:#15803d;font-size:0.78rem;font-weight:600;">
+                                <i class="fa-solid fa-check-double"></i> Responded${eq.quotation_price ? ` • ₹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : ''}${eq.quotation_boxes ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : ''}${eq.quotation_delivery_time ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_delivery_time))}` : ''}
+                               </div>`
+                            : '';
+
+                        const rawProdImg = eq.product_image || ((eq.message || '').match(/^Product Image:\s*(.+)$/mi) || [])[1] || '';
+                        const prodImgUrl = rawProdImg ? FlorraAPI.getImageUrl(rawProdImg.trim(), '') : '';
+                        const prodName = eq.product_name || ((eq.message || '').match(/^Product:\s*(.+)$/mi) || [])[1] || '';
+                        const imgBlock = prodImgUrl
+                            ? `<img src="${FlorraAPI.escapeHtml(prodImgUrl)}" alt="${FlorraAPI.escapeHtml(prodName || 'Tile')}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);" onerror="this.style.display='none';">`
+                            : `<div class="quote-card-img quote-img-placeholder" style="width:64px;height:64px;flex-shrink:0;"><i class="fa-regular fa-image"></i></div>`;
+
+                        return `
+                            <a href="admin-respond-enquiry.html?id=${eq.id}" class="quotation-card">
+                                <div class="quote-card-header">
+                                    <div>
+                                        <div class="quote-id">${FlorraAPI.escapeHtml(eq.customer_name)}</div>
+                                        <div class="quote-date">${FlorraAPI.escapeHtml(eq.phone)} • ${FlorraAPI.escapeHtml(dateStr)}</div>
+                                    </div>
+                                    <div class="status-badge ${badgeCls}"><i class="fa-solid ${badgeIcon}"></i> ${badgeLabel}</div>
+                                </div>
+                                <div class="quote-card-body" style="display:flex;align-items:flex-start;gap:0.85rem;">
+                                    ${imgBlock}
+                                    <div class="quote-card-info" style="flex:1;min-width:0;">
+                                        ${prodName ? `<h4 style="margin:0 0 0.25rem;font-size:0.95rem;">${FlorraAPI.escapeHtml(prodName.trim())}</h4>` : ''}
+                                        <p style="white-space:pre-line;max-height:52px;overflow:hidden;margin:0;">${FlorraAPI.escapeHtml(eq.message || '')}</p>
+                                        ${quoteSummary}
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                    }).join('');
+                } catch (err) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            pills.forEach(p => {
+                p.addEventListener('click', () => {
+                    pills.forEach(x => x.classList.remove('active'));
+                    p.classList.add('active');
+                    statusFilter = p.getAttribute('data-status') || '';
+                    load();
+                });
+            });
+            searchEl.addEventListener('input', load);
+            load();
+        });
+    </script>
+</body>
+</html>

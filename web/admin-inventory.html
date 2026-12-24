@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.2rem; }
+        .inv-table { width: 100%; border-collapse: collapse; background: var(--bg-surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); }
+        .inv-table th, .inv-table td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .inv-table th { background: var(--bg-alt); font-size: 0.8rem; text-transform: uppercase; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-inventory.html">Inventory</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <h1 style="margin-bottom: 1.5rem;">Stock &amp; Inventory</h1>
+
+            <div class="stats-row">
+                <div class="stat-box"><small>Total SKUs</small><h2 id="st-total">—</h2></div>
+                <div class="stat-box"><small>In Stock (20+)</small><h2 id="st-in" style="color:#16a34a;">—</h2></div>
+                <div class="stat-box"><small>Low Stock (&lt;20)</small><h2 id="st-low" style="color:#d97706;">—</h2></div>
+                <div class="stat-box"><small>Out of Stock</small><h2 id="st-empty" style="color:#dc2626;">—</h2></div>
+            </div>
+
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+                <input type="text" id="inv-search" class="form-control" placeholder="Search tile name..." style="flex:1;min-width:200px;">
+                <select id="inv-cat" class="form-control" style="width:180px;">
+                    <option value="">All Categories</option>
+                    <option value="Living">Living</option>
+                    <option value="Bathroom">Bathroom</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="Floor">Floor</option>
+                    <option value="Wall">Wall</option>
+                    <option value="Bedroom">Bedroom</option>
+                    <option value="Parking">Parking</option>
+                    <option value="Steps">Steps</option>
+                </select>
+                <select id="inv-finish" class="form-control" style="width:160px;">
+                    <option value="">All Finishes</option>
+                    <option value="Glossy">Glossy</option>
+                    <option value="Matte">Matte</option>
+                    <option value="Satin">Satin</option>
+                    <option value="Rustic">Rustic</option>
+                </select>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table class="inv-table">
+                    <thead>
+                        <tr><th>Tile</th><th>Category</th><th>Size</th><th>Finish</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="inv-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const searchEl = document.getElementById('inv-search');
+            const catEl = document.getElementById('inv-cat');
+            const finishEl = document.getElementById('inv-finish');
+            const tbody = document.getElementById('inv-tbody');
+
+            async function loadInventory() {
+                const params = new URLSearchParams();
+                if (searchEl.value.trim()) params.set('search', searchEl.value.trim());
+                if (catEl.value) params.set('category', catEl.value);
+                if (finishEl.value) params.set('finish', finishEl.value);
+
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;">Loading inventory...</td></tr>';
+                try {
+                    const data = await FlorraAPI.apiFetch(`/api/admin/inventory/?${params.toString()}`);
+                    document.getElementById('st-total').textContent = data.stats.total;
+                    document.getElementById('st-in').textContent = data.stats.in_stock;
+                    document.getElementById('st-low').textContent = data.stats.low_stock;
+                    document.getElementById('st-empty').textContent = data.stats.empty;
+
+                    if (!data.products || data.products.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;">No matching items.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = data.products.map(p => {
+                        const color = p.stock === 0 ? '#dc2626' : (p.stock < 20 ? '#d97706' : '#16a34a');
+                        return `
+                            <tr>
+                                <td style="font-weight:600;">${FlorraAPI.escapeHtml(p.tile_name)}</td>
+                                <td>${FlorraAPI.escapeHtml(p.category)}</td>
+                                <td>${FlorraAPI.escapeHtml(p.size)}</td>
+                                <td>${FlorraAPI.escapeHtml(p.finish)}</td>
+                                <td>₹${FlorraAPI.escapeHtml(p.price)}</td>
+                                <td style="font-weight:700;color:${color};">${p.stock} boxes</td>
+                                <td><a href="admin-add-product.html?id=${p.id}" class="btn btn-outline btn-sm">Update</a></td>
+                            </tr>
+                        `;
+                    }).join('');
+                } catch (err) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</td></tr>`;
+                }
+            }
+
+            searchEl.addEventListener('input', loadInventory);
+            catEl.addEventListener('change', loadInventory);
+            finishEl.addEventListener('change', loadInventory);
+            loadInventory();
+        });
+    </script>
+</body>
+</html>

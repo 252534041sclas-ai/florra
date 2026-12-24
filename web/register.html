@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Standard Application Navigation -->
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true" style="background: var(--bg-base); border-bottom: 1px solid var(--border-color);">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper" style="padding-top: 5rem !important;">
+        <div class="auth-card">
+            <!-- Image Sidebar (Desktop Only) - Re-aligned to Left Side -->
+        <div class="auth-sidebar" style="background-image: url('assets/marble.png');">
+            <div class="auth-sidebar-overlay">
+                <a href="index.html" class="logo" style="font-size: 2rem; margin-bottom: 2rem; text-decoration: none;">
+                    <i class="fa-solid fa-gem" style="color: #ffffff;"></i> <span class="brand-animate">Florra</span>
+                </a>
+                <h2 style="font-size: 2.5rem; font-weight: 600; margin-bottom: 1rem;">Curators of Luxury.</h2>
+                <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;">Join a network of elite architects, designers, and home builders commanding access to exclusive high-end surface networks.</p>
+            </div>
+        </div>
+
+        <!-- Registration Form - Right Side -->
+        <div class="auth-main">
+            <div class="auth-form-container">
+                <div class="auth-header">
+                    <!-- Mobile Logo -->
+                    <a href="index.html" class="auth-logo" style="display: inline-flex;">
+                        <i class="fa-solid fa-gem text-accent"></i> Florra
+                    </a>
+                    <h2>Create Account</h2>
+                    <p>Begin your architectural journey with us.</p>
+                </div>
+
+                <form id="register-form" onsubmit="window.registerUser(event);">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <input type="text" id="firstname" class="auth-input" placeholder="First name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="lastname" class="auth-input" placeholder="Last name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="email" id="email" class="auth-input" placeholder="Email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="tel" id="mobile" class="auth-input" placeholder="Mobile number" required>
+                    </div>
+
+                    <div class="form-group" style="position: relative;">
+                        <input type="password" id="password" class="auth-input" placeholder="Enter your password" required style="padding-right: 3rem !important;">
+                        <i class="fa-regular fa-eye" onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';" style="position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); cursor: pointer;"></i>
+                    </div>
+
+                    <div class="form-group" id="otp-group" style="display: none;">
+                        <input type="text" id="otp" class="auth-input" placeholder="Enter 6-digit OTP sent to your email">
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem;">
+                        <input type="checkbox" id="terms" required style="accent-color: var(--text-primary); width: 18px; height: 18px; cursor: pointer;">
+                        <label for="terms" style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">I agree to the <a href="#" style="text-decoration: underline; color: var(--text-primary);">Terms & Conditions</a></label>
+                    </div>
+
+                    <div id="register-msg" style="display:none; font-size:0.88rem; margin-top:0.75rem; font-weight:500;"></div>
+
+                    <button type="submit" id="register-submit-btn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;">Send OTP & Continue</button>
+                    
+                    <div class="auth-divider">Or register with</div>
+                    
+                    <div class="social-grid">
+                        <button type="button" class="btn-social" id="google-register-btn">
+                            <svg width="18" height="18" viewBox="0 0 48 48" style="min-width: 18px;">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg> Google
+                        </button>
+                        <button type="button" class="btn-social" onclick="FlorraAPI.showToast('Apple Sign-In is available on iOS/mobile.', 'info');">
+                            <i class="fa-brands fa-apple" style="font-size: 1.2rem;"></i> Apple
+                        </button>
+                    </div>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="login.html">Log in</a></p>
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let otpSent = false;
+
+        window.registerUser = async function(e) {
+            if (e) e.preventDefault();
+            const first = document.getElementById('firstname').value.trim();
+            const last = document.getElementById('lastname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const password = document.getElementById('password').value;
+            const otp = document.getElementById('otp').value.trim();
+            const msgEl = document.getElementById('register-msg');
+            const btn = document.getElementById('register-submit-btn');
+
+            msgEl.style.display = 'none';
+            btn.disabled = true;
+
+            if (!otpSent) {
+                btn.textContent = 'Sending OTP...';
+                try {
+                    const res = await FlorraAPI.apiFetch('/api/customer/send-otp/', {
+                        method: 'POST',
+                        auth: false,
+                        body: { email, purpose: 'register' }
+                    });
+                    otpSent = true;
+                    document.getElementById('otp-group').style.display = 'block';
+                    document.getElementById('otp').required = true;
+                    msgEl.style.color = '#16a34a';
+                    msgEl.textContent = res.message || 'OTP sent! Check your email/server console.';
+                    msgEl.style.display = 'block';
+                    btn.textContent = 'Create account';
+                } catch (err) {
+                    msgEl.style.color = '#dc2626';
+                    msgEl.textContent = err.message;
+                    msgEl.style.display = 'block';
+                    btn.textContent = 'Send OTP & Continue';
+                } finally {
+                    btn.disabled = false;
+                }
+                return;
+            }
+
+            btn.textContent = 'Creating account...';
+            try {
+                await FlorraAPI.apiFetch('/api/customer/register/', {
+                    method: 'POST',
+                    auth: false,
+                    body: {
+                        full_name: `${first} ${last}`.trim(),
+                        email,
+                        mobile,
+                        password,
+                        otp
+                    }
+                });
+                // Auto-login after registration
+                const loginData = await FlorraAPI.apiFetch('/api/customer/login/', {
+                    method: 'POST',
+                    auth: false,
+                    body: { email, password }
+                });
+                FlorraAPI.setSession(loginData);
+                FlorraAPI.showToast('Account created successfully!', 'success');
+                window.location.href = 'index.html';
+            } catch (err) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = err.message;
+                msgEl.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Create account';
+            }
+        };
+
+        document.getElementById('google-register-btn').addEventListener('click', async () => {
+            const email = prompt('Enter your Google email address:');
+            if (!email) return;
+            const fullName = prompt('Enter your full name (optional):') || '';
+            try {
+                const data = await FlorraAPI.apiFetch('/api/customer/google-login/', {
+                    method: 'POST',
+                    auth: false,
+                    body: { email: email.trim(), full_name: fullName.trim() }
+                });
+                FlorraAPI.setSession(data);
+                FlorraAPI.showToast('Signed in with Google!', 'success');
+                window.location.href = 'index.html';
+            } catch (err) {
+                FlorraAPI.showToast(err.message || 'Google login failed', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

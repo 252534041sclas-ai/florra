@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo"><i class="fa-solid fa-gem"></i> Florra</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="account.html">Account</a></li>
+                <li><a href="chatbot.html" class="btn btn-primary btn-sm">AI Assistant</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                <div class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="banner-header" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.75)), url('assets/hero_bg.png') center/cover;">
+        <div class="container">
+            <h1 style="font-size: 2.6rem; font-weight: 700; margin-bottom: 0.6rem;">Help & Support</h1>
+            <p style="font-size: 1.05rem; color: rgba(255,255,255,0.9);">Showroom assistance, FAQs, and direct architectural support.</p>
+        </div>
+    </header>
+
+    <main style="padding: 3rem 0 5rem;">
+        <div class="container" style="max-width: 900px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                <div class="account-menu-card" style="padding: 1.8rem;">
+                    <i class="fa-solid fa-phone" style="font-size: 1.5rem; margin-bottom: 0.8rem;"></i>
+                    <h3>Showroom Support</h3>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">+91 98765 43210</p>
+                    <small style="color: var(--text-secondary);">10:00 AM – 8:00 PM Daily</small>
+                </div>
+                <div class="account-menu-card" style="padding: 1.8rem;">
+                    <i class="fa-solid fa-location-dot" style="font-size: 1.5rem; margin-bottom: 0.8rem;"></i>
+                    <h3>Flagship Showroom</h3>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">Florra Tiles, Avinashi Road, Coimbatore</p>
+                    <small style="color: var(--text-secondary);">Walk-in consultations available</small>
+                </div>
+                <div class="account-menu-card" style="padding: 1.8rem;">
+                    <i class="fa-solid fa-robot" style="font-size: 1.5rem; margin-bottom: 0.8rem;"></i>
+                    <h3>24/7 AI Consultant</h3>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">Instant answers on sizes, pricing & care</p>
+                    <a href="chatbot.html" style="font-weight: 600; text-decoration: underline; color: var(--text-primary);">Open AI Chat</a>
+                </div>
+            </div>
+
+            <div class="account-menu-card" style="padding: 2rem;">
+                <h2 style="margin-bottom: 1.2rem;">Send Us a Message</h2>
+                <form id="support-form" style="display: grid; gap: 1rem;">
+                    <input type="text" id="sup-name" class="form-control" placeholder="Your Full Name" required>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <input type="tel" id="sup-phone" class="form-control" placeholder="Phone Number" required>
+                        <input type="email" id="sup-email" class="form-control" placeholder="Email Address" required>
+                    </div>
+                    <textarea id="sup-msg" class="form-control" rows="4" placeholder="How can our team help you?" required></textarea>
+                    <button type="submit" class="btn btn-primary" style="justify-self: start; padding: 0.9rem 2rem;">Submit Support Request</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = FlorraAPI.getUser();
+            if (user) {
+                if (user.full_name) document.getElementById('sup-name').value = user.full_name;
+                if (user.email) document.getElementById('sup-email').value = user.email;
+                if (user.mobile) document.getElementById('sup-phone').value = user.mobile;
+            }
+            document.getElementById('support-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await FlorraAPI.apiFetch('/api/admin/enquiries/create/', {
+                        method: 'POST',
+                        body: {
+                            customer_name: document.getElementById('sup-name').value.trim(),
+                            phone: document.getElementById('sup-phone').value.trim(),
+                            customer_email: document.getElementById('sup-email').value.trim(),
+                            message: `Support Request\n${document.getElementById('sup-msg').value.trim()}`,
+                            status: 'new',
+                            reference: `SUP-${Date.now()}`
+                        }
+                    });
+                    FlorraAPI.showToast('Support request sent!', 'success');
+                    e.target.reset();
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Failed to send request', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

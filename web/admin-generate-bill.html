@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Bill | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bi-name-wrap {
+            position: relative;
+        }
+        .bi-suggest-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            min-width: 280px;
+            max-height: 260px;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+            z-index: 200;
+            display: none;
+            padding: 0.35rem;
+        }
+        .bi-suggest-dropdown.open {
+            display: block;
+        }
+        .bi-suggest-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.5rem 0.65rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .bi-suggest-item:hover,
+        .bi-suggest-item.active {
+            background: var(--bg-alt);
+        }
+        .bi-suggest-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--bg-alt);
+        }
+        .bi-suggest-meta {
+            flex: 1;
+            min-width: 0;
+        }
+        .bi-suggest-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bi-suggest-sub {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+        .bi-suggest-price {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #16a34a;
+            white-space: nowrap;
+        }
+        .bi-suggest-empty {
+            padding: 0.7rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .bill-items-head {
+            display: grid;
+            grid-template-columns: 2fr 1fr 0.8fr 1fr 1fr auto;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            padding: 0 0.2rem 0.35rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-generate-bill.html">Generate Bill</a></li>
+                <li><a href="admin-bills.html">Saved Bills</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container" style="max-width: 900px;">
+            <h1 style="margin-bottom: 1.5rem;">Generate Invoice / Bill</h1>
+
+            <form id="bill-form" class="account-menu-card" style="padding: 2rem; display: grid; gap: 1.5rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                    <div>
+                        <label class="form-label">Bill No *</label>
+                        <input type="text" id="bill_no" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Customer Name *</label>
+                        <input type="text" id="customer_name" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Customer Phone *</label>
+                        <input type="tel" id="customer_phone" class="form-control" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Customer Address *</label>
+                    <input type="text" id="customer_address" class="form-control" required>
+                </div>
+
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                        <h3 style="margin:0;">Bill Items <span style="font-size:0.78rem;font-weight:500;color:var(--text-secondary);">(Type tile name for auto-suggestions)</span></h3>
+                        <button type="button" id="add-item-btn" class="btn btn-outline btn-sm">+ Add Item</button>
+                    </div>
+                    <div class="bill-items-head">
+                        <span>Tile Name</span>
+                        <span>Size</span>
+                        <span>Qty</span>
+                        <span>Rate (₹)</span>
+                        <span>Amount (₹)</span>
+                        <span style="width:36px;"></span>
+                    </div>
+                    <div id="bill-items-container" style="display:grid;gap:0.75rem;"></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;border-top:1px solid var(--border-color);padding-top:1.2rem;">
+                    <div>
+                        <label class="form-label">GST (%)</label>
+                        <input type="number" step="0.01" id="gst_percentage" class="form-control" value="18">
+                    </div>
+                    <div>
+                        <label class="form-label">Discount (₹)</label>
+                        <input type="number" step="0.01" id="discount" class="form-control" value="0">
+                    </div>
+                    <div>
+                        <label class="form-label">Loading Charges (₹)</label>
+                        <input type="number" step="0.01" id="loading" class="form-control" value="0">
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select id="status" class="form-control">
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-alt);padding:1.2rem;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-weight:600;">
+                    <span>Subtotal: ₹<span id="disp-subtotal">0.00</span></span>
+                    <span>GST: ₹<span id="disp-gst">0.00</span></span>
+                    <span style="font-size:1.2rem;">Grand Total: ₹<span id="disp-total">0.00</span></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="padding: 1rem;">Save &amp; Generate Bill</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            document.getElementById('bill_no').value = `INV-${Date.now().toString().slice(-6)}`;
+
+            const container = document.getElementById('bill-items-container');
+            let catalogProducts = [];
+
+            // Load products for live autocomplete suggestions
+            try {
+                const data = await FlorraAPI.apiFetch('/api/admin/products/');
+                catalogProducts = Array.isArray(data) ? data : (data.results || []);
+            } catch {
+                try {
+                    const pub = await FlorraAPI.apiFetch('/api/products/');
+                    catalogProducts = Array.isArray(pub) ? pub : (pub.results || []);
+                } catch {
+                    catalogProducts = [];
+                }
+            }
+
+            function getProductName(p) {
+                return p.tile_name || p.name || '';
+            }
+            function getProductSize(p) {
+                return p.size || p.dimensions || '600x1200mm';
+            }
+            function getProductRate(p) {
+                return Number(p.price ?? p.price_per_sqft ?? p.rate ?? 0) || 0;
+            }
+            function getProductStock(p) {
+                return p.stock ?? p.quantity ?? '';
+            }
+
+            function recalc() {
+                let subtotal = 0;
+                container.querySelectorAll('.bill-item-row').forEach(row => {
+                    const qty = Number(row.querySelector('.bi-qty').value || 0);
+                    const rate = Number(row.querySelector('.bi-rate').value || 0);
+                    const amt = qty * rate;
+                    row.querySelector('.bi-amt').value = amt.toFixed(2);
+                    subtotal += amt;
+                });
+                const gstPct = Number(document.getElementById('gst_percentage').value || 0);
+                const discount = Number(document.getElementById('discount').value || 0);
+                const loading = Number(document.getElementById('loading').value || 0);
+                const gstAmt = (subtotal * gstPct) / 100;
+                const grandTotal = Math.max(0, subtotal + gstAmt + loading - discount);
+
+                document.getElementById('disp-subtotal').textContent = subtotal.toFixed(2);
+                document.getElementById('disp-gst').textContent = gstAmt.toFixed(2);
+                document.getElementById('disp-total').textContent = grandTotal.toFixed(2);
+            }
+
+            function attachAutocomplete(row) {
+                const nameInput = row.querySelector('.bi-name');
+                const sizeInput = row.querySelector('.bi-size');
+                const rateInput = row.querySelector('.bi-rate');
+                const qtyInput = row.querySelector('.bi-qty');
+                const dropdown = row.querySelector('.bi-suggest-dropdown');
+                let activeIdx = -1;
+
+                function applyProduct(p) {
+                    nameInput.value = getProductName(p);
+                    sizeInput.value = getProductSize(p);
+                    rateInput.value = getProductRate(p).toFixed(2);
+                    dropdown.classList.remove('open');
+                    activeIdx = -1;
+                    recalc();
+                    qtyInput.focus();
+                    qtyInput.select();
+                }
+
+                function renderSuggestions(query) {
+                    const q = (query || '').trim().toLowerCase();
+                    const matches = catalogProducts.filter(p => {
+                        if (!q) return true;
+                        const name = getProductName(p).toLowerCase();
+                        const cat = String(p.category || '').toLowerCase();
+                        const size = getProductSize(p).toLowerCase();
+                        const sku = String(p.sku || '').toLowerCase();
+                        return name.includes(q) || cat.includes(q) || size.includes(q) || sku.includes(q);
+                    }).sort((a, b) => getProductName(a).localeCompare(getProductName(b)));
+
+                    if (matches.length === 0) {
+                        dropdown.innerHTML = `<div class="bi-suggest-empty">No matching tiles found</div>`;
+                        dropdown.classList.add('open');
+                        activeIdx = -1;
+                        return;
+                    }
+
+                    dropdown.innerHTML = matches.map((p, idx) => {
+                        const imgUrl = FlorraAPI.getImageUrl(p.image || p.image_url || '');
+                        const title = FlorraAPI.escapeHtml(getProductName(p));
+                        const size = FlorraAPI.escapeHtml(getProductSize(p));
+                        const cat = FlorraAPI.escapeHtml(p.category || '');
+                        const stock = getProductStock(p);
+                        const rate = getProductRate(p);
+                        const stockTxt = stock !== '' ? ` • Stock: ${FlorraAPI.escapeHtml(String(stock))}` : '';
+                        return `
+                            <div class="bi-suggest-item" data-idx="${idx}">
+                                <img class="bi-suggest-thumb" src="${FlorraAPI.escapeHtml(imgUrl)}" alt="${title}" onerror="this.src='assets/marble.png'">
+                                <div class="bi-suggest-meta">
+                                    <div class="bi-suggest-title">${title}</div>
+                                    <div class="bi-suggest-sub">${size}${cat ? ' • ' + cat : ''}${stockTxt}</div>
+                                </div>
+                                <div class="bi-suggest-price">₹${rate.toFixed(2)}</div>
+                            </div>
+                        `;
+                    }).join('');
+                    dropdown.classList.add('open');
+                    activeIdx = -1;
+
+                    dropdown.querySelectorAll('.bi-suggest-item').forEach((itemEl, idx) => {
+                        itemEl.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            applyProduct(matches[idx]);
+                        });
+                    });
+                }
+
+                nameInput.addEventListener('input', () => renderSuggestions(nameInput.value));
+                nameInput.addEventListener('focus', () => renderSuggestions(nameInput.value));
+                nameInput.addEventListener('blur', () => {
+                    setTimeout(() => dropdown.classList.remove('open'), 150);
+                });
+                nameInput.addEventListener('keydown', (e) => {
+                    const items = dropdown.querySelectorAll('.bi-suggest-item');
+                    if (!dropdown.classList.contains('open') || items.length === 0) return;
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        activeIdx = (activeIdx + 1) % items.length;
+                        items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                        items[activeIdx].scrollIntoView({ block: 'nearest' });
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        activeIdx = (activeIdx - 1 + items.length) % items.length;
+                        items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                        items[activeIdx].scrollIntoView({ block: 'nearest' });
+                    } else if (e.key === 'Enter' && activeIdx >= 0) {
+                        e.preventDefault();
+                        items[activeIdx].dispatchEvent(new MouseEvent('mousedown'));
+                    } else if (e.key === 'Escape') {
+                        dropdown.classList.remove('open');
+                    }
+                });
+            }
+
+            function addRow() {
+                const row = document.createElement('div');
+                row.className = 'bill-item-row';
+                row.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 0.8fr 1fr 1fr auto;gap:0.6rem;align-items:center;';
+                row.innerHTML = `
+                    <div class="bi-name-wrap">
+                        <input type="text" class="form-control bi-name" placeholder="Search & select tile..." autocomplete="off" required>
+                        <div class="bi-suggest-dropdown"></div>
+                    </div>
+                    <input type="text" class="form-control bi-size" placeholder="Size (e.g. 600x1200)" value="600x1200mm" required>
+                    <input type="number" class="form-control bi-qty" placeholder="Qty" value="1" min="1" required>
+                    <input type="number" step="0.01" class="form-control bi-rate" placeholder="Rate" value="0" required>
+                    <input type="text" class="form-control bi-amt" readonly value="0.00">
+                    <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:0.5rem 0.7rem;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                `;
+                row.querySelector('.bi-qty').addEventListener('input', recalc);
+                row.querySelector('.bi-rate').addEventListener('input', recalc);
+                row.querySelector('button').addEventListener('click', () => { row.remove(); recalc(); });
+                attachAutocomplete(row);
+                container.appendChild(row);
+                recalc();
+            }
+
+            document.getElementById('add-item-btn').addEventListener('click', addRow);
+            ['gst_percentage', 'discount', 'loading'].forEach(id => document.getElementById(id).addEventListener('input', recalc));
+            addRow();
+
+            document.getElementById('bill-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const items = Array.from(container.querySelectorAll('.bill-item-row')).map(row => ({
+                    item_name: row.querySelector('.bi-name').value.trim(),
+                    size: row.querySelector('.bi-size').value.trim(),
+                    quantity: Number(row.querySelector('.bi-qty').value),
+                    rate: Number(row.querySelector('.bi-rate').value).toFixed(2),
+                    amount: Number(row.querySelector('.bi-amt').value).toFixed(2)
+                }));
+
+                const payload = {
+                    bill_no: document.getElementById('bill_no').value.trim(),
+                    customer_name: document.getElementById('customer_name').value.trim(),
+                    customer_phone: document.getElementById('customer_phone').value.trim(),
+                    customer_address: document.getElementById('customer_address').value.trim(),
+                    subtotal: document.getElementById('disp-subtotal').textContent,
+                    gst_percentage: Number(document.getElementById('gst_percentage').value || 0).toFixed(2),
+                    gst_amount: document.getElementById('disp-gst').textContent,
+                    discount: Number(document.getElementById('discount').value || 0).toFixed(2),
+                    loading: Number(document.getElementById('loading').value || 0).toFixed(2),
+                    grand_total: document.getElementById('disp-total').textContent,
+                    status: document.getElementById('status').value,
+                    items
+                };
+
+                try {
+                    await FlorraAPI.apiFetch('/api/admin/bills/', { method: 'POST', body: payload });
+                    FlorraAPI.showToast('Bill saved successfully!', 'success');
+                    setTimeout(() => { window.location.href = 'admin-bills.html'; }, 700);
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Failed to save bill', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

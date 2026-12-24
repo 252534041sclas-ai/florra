@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Prediction | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+                <li><a href="admin-sales-prediction.html">Prediction</a></li>
+                <li><a href="admin-inventory.html">Inventory</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container" style="max-width: 1020px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;">
+                <div>
+                    <h1 style="margin:0 0 0.35rem;">AI Sales Prediction</h1>
+                    <p id="p-model-label" style="color:var(--text-secondary);margin:0;">Ensemble forecast powered by weighted regression, EMA damping &amp; weekday seasonality.</p>
+                </div>
+                <div style="display:flex;gap:0.6rem;align-items:center;">
+                    <select id="p-category" class="form-control" style="min-width:165px;">
+                        <option value="">All Categories</option>
+                        <option value="Floor">Floor</option>
+                        <option value="Wall">Wall</option>
+                        <option value="Living">Living</option>
+                        <option value="Bathroom">Bathroom</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Bedroom">Bedroom</option>
+                        <option value="Parking">Parking</option>
+                        <option value="Steps">Steps</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:var(--text-secondary);font-weight:600;">Predicted 30-Day Revenue</small>
+                    <h2 id="p-rev" style="color:#16a34a;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-units" style="color:var(--text-secondary);">— units est.</small>
+                </div>
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:var(--text-secondary);font-weight:600;">Expected Growth</small>
+                    <h2 id="p-growth" style="margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-source" style="color:var(--text-secondary);">vs normalized 30d base</small>
+                </div>
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:var(--text-secondary);font-weight:600;">Model Confidence</small>
+                    <h2 id="p-conf" style="color:#4f46e5;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-orders" style="color:var(--text-secondary);">— bills analyzed</small>
+                </div>
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:var(--text-secondary);font-weight:600;">Enquiry Demand (30d)</small>
+                    <h2 id="p-enq" style="color:#2563eb;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-aov" style="color:var(--text-secondary);">Avg order: —</small>
+                </div>
+            </div>
+
+            <div class="account-menu-card" style="padding:1.8rem;margin-bottom:1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <h3 style="margin:0;">Historical vs Forecast Revenue Trend</h3>
+                    <div style="display:flex;gap:1rem;font-size:0.78rem;color:var(--text-secondary);">
+                        <span><i class="fa-solid fa-square" style="color:var(--text-primary);margin-right:4px;"></i>Actual</span>
+                        <span><i class="fa-solid fa-square" style="color:#4f46e5;margin-right:4px;"></i>Forecast</span>
+                    </div>
+                </div>
+                <div id="p-chart" style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;align-items:end;height:210px;padding-top:1.5rem;"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-fire"></i> High Demand Tile</small>
+                    <h3 id="p-high-name" style="margin:0.4rem 0 0.15rem;">—</h3>
+                    <small id="p-high-no" style="color:var(--text-secondary);">—</small>
+                </div>
+                <div class="account-menu-card" style="padding:1.4rem;">
+                    <small style="color:#d97706;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-arrow-trend-down"></i> Slow-Moving Tile</small>
+                    <h3 id="p-low-name" style="margin:0.4rem 0 0.15rem;">—</h3>
+                    <small id="p-low-no" style="color:var(--text-secondary);">—</small>
+                </div>
+            </div>
+
+            <div class="account-menu-card" style="padding:1.8rem;">
+                <h3 style="margin:0 0 0.85rem;">Market Trends &amp; AI Recommendations</h3>
+                <div id="p-rec" style="padding:0.9rem 1.1rem;border-radius:10px;background:rgba(79,70,229,0.08);border-left:4px solid #4f46e5;color:var(--text-primary);font-weight:500;margin-bottom:1rem;">Loading recommendation...</div>
+                <div id="p-trends" style="display:grid;gap:0.65rem;color:var(--text-secondary);">Loading...</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const catEl = document.getElementById('p-category');
+            const fmtINR = (v) => `₹${Math.round(Number(v || 0)).toLocaleString('en-IN')}`;
+
+            async function loadPrediction() {
+                const cat = catEl.value;
+                const url = cat ? `/api/admin/sales-prediction/?category=${encodeURIComponent(cat)}` : '/api/admin/sales-prediction/';
+                try {
+                    const data = await FlorraAPI.apiFetch(url);
+                    const estRev = data.estimated_revenue ?? data.predicted_revenue ?? 0;
+                    const growth = Number(data.growth_percentage || 0);
+
+                    document.getElementById('p-rev').textContent = fmtINR(estRev);
+                    document.getElementById('p-units').textContent = `${Number(data.predicted_sales || 0).toLocaleString('en-IN')} units predicted`;
+
+                    const growthEl = document.getElementById('p-growth');
+                    growthEl.textContent = `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
+                    growthEl.style.color = growth >= 0 ? '#16a34a' : '#dc2626';
+
+                    const srcMap = {
+                        last_30_days: 'vs last 30 days',
+                        latest_active_30d: 'from latest active 30d window',
+                        latest_active_90d: 'from latest active 90d window'
+                    };
+                    document.getElementById('p-source').textContent = srcMap[data.data_source] || 'vs normalized 30d base';
+
+                    document.getElementById('p-conf').textContent = `${data.confidence_score ?? '—'}%`;
+                    document.getElementById('p-orders').textContent = `${data.orders_analyzed ?? 0} bills • ${data.active_days ?? 0} active days`;
+
+                    document.getElementById('p-enq').textContent = data.enquiry_count ?? 0;
+                    document.getElementById('p-aov').textContent = `Avg order: ${fmtINR(data.avg_order_value)}`;
+
+                    document.getElementById('p-high-name').textContent = data.high_demand_product || 'N/A';
+                    document.getElementById('p-high-no').textContent = data.high_demand_tile_no ? `Tile No: ${data.high_demand_tile_no}` : 'Top performing SKU';
+                    document.getElementById('p-low-name').textContent = data.low_demand_product || 'N/A';
+                    document.getElementById('p-low-no').textContent = data.low_demand_tile_no ? `Tile No: ${data.low_demand_tile_no}` : 'Monitor stock turnover';
+
+                    if (data.model_name) {
+                        document.getElementById('p-model-label').textContent = `Powered by ${data.model_name}`;
+                    }
+
+                    const chart = data.chart || data.chart_data || {};
+                    const pts = [
+                        { label: 'Period 1', val: Number(chart.week1 || 0), future: false },
+                        { label: 'Period 2', val: Number(chart.week2 || 0), future: false },
+                        { label: 'Period 3', val: Number(chart.week3 || 0), future: false },
+                        { label: 'Next 15d', val: Number(chart.week4 || 0), future: true },
+                        { label: 'Days 16–30', val: Number(chart.week5 || 0), future: true }
+                    ];
+                    const maxVal = Math.max(1, ...pts.map(p => p.val));
+                    document.getElementById('p-chart').innerHTML = pts.map(p => {
+                        const h = p.val > 0 ? Math.max(18, Math.round((p.val / maxVal) * 145)) : 10;
+                        const bg = p.future
+                            ? 'linear-gradient(180deg, #4f46e5 0%, #818cf8 100%)'
+                            : 'linear-gradient(180deg, #111827 0%, #4b5563 100%)';
+                        return `
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%;">
+                                <small style="font-weight:700;font-size:0.76rem;white-space:nowrap;">${fmtINR(p.val)}</small>
+                                <div style="width:100%;max-width:56px;height:${h}px;background:${bg};border-radius:10px 10px 4px 4px;transition:height 0.6s cubic-bezier(0.16,1,0.3,1);"></div>
+                                <small style="color:var(--text-secondary);font-weight:600;">${p.label}</small>
+                            </div>
+                        `;
+                    }).join('');
+
+                    document.getElementById('p-rec').textContent = data.stock_suggestion || data.recommendation || 'Sales trend looks steady.';
+
+                    const trends = data.market_trends || [];
+                    document.getElementById('p-trends').innerHTML = trends.length
+                        ? trends.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0;border-bottom:1px solid var(--border-color);"><strong style="color:var(--text-primary);">${FlorraAPI.escapeHtml(t.name)}</strong><span style="font-weight:600;color:#4f46e5;">${FlorraAPI.escapeHtml(t.value)}</span></div>`).join('')
+                        : `<p style="margin:0;">No category trends available yet for this selection.</p>`;
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Failed to load predictions', 'error');
+                }
+            }
+
+            catEl.addEventListener('change', loadPrediction);
+            loadPrediction();
+        });
+    </script>
+</body>
+</html>

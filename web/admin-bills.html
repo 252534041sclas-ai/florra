@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Bills | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-generate-bill.html">Generate Bill</a></li>
+                <li><a href="admin-bills.html">Saved Bills</a></li>
+                <li><a href="admin-reports.html">Reports</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="admin-generate-bill.html" class="btn btn-primary btn-sm">+ New Bill</a>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                <h1 style="margin:0;">Saved Bills</h1>
+                <div style="display:flex;gap:0.75rem;">
+                    <input type="text" id="bill-search" class="form-control" placeholder="Search bill no...">
+                    <select id="bill-status-filter" class="form-control" style="width:150px;">
+                        <option value="">All Status</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="quotations-grid" id="bills-grid"></div>
+        </div>
+
+        <!-- Bill Preview Modal -->
+        <div id="bill-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2000;align-items:center;justify-content:center;padding:1rem;">
+            <div style="background:var(--bg-base);border:1px solid var(--border-color);border-radius:16px;max-width:640px;width:100%;padding:2rem;max-height:90vh;overflow-y:auto;position:relative;">
+                <button type="button" onclick="document.getElementById('bill-modal').style.display='none'" style="position:absolute;right:1rem;top:1rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-secondary);"><i class="fa-solid fa-xmark"></i></button>
+                <div id="bill-modal-body"></div>
+                <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Invoice</button>
+                    <button type="button" id="mark-paid-btn" class="btn btn-outline">Mark Paid</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const grid = document.getElementById('bills-grid');
+            const searchEl = document.getElementById('bill-search');
+            const statusEl = document.getElementById('bill-status-filter');
+            let activeBillId = null;
+
+            async function loadBills() {
+                const params = new URLSearchParams();
+                if (searchEl.value.trim()) params.set('search', searchEl.value.trim());
+                if (statusEl.value) params.set('status', statusEl.value);
+
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">Loading bills...</div>';
+                try {
+                    const bills = await FlorraAPI.apiFetch(`/api/admin/bills/list/?${params.toString()}`);
+                    if (!bills || bills.length === 0) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-secondary);">No bills found.</div>';
+                        return;
+                    }
+                    grid.innerHTML = bills.map(b => `
+                        <div class="quotation-card" style="cursor:pointer;" onclick="window.viewBill(${b.id})">
+                            <div class="quote-card-header">
+                                <div>
+                                    <div class="quote-id">${FlorraAPI.escapeHtml(b.bill_no)}</div>
+                                    <div class="quote-date">${new Date(b.created_at).toLocaleDateString()}</div>
+                                </div>
+                                <div class="status-badge ${b.status === 'Paid' ? 'success' : 'pending'}">${FlorraAPI.escapeHtml(b.status)}</div>
+                            </div>
+                            <div class="quote-card-body">
+                                <div class="quote-card-info">
+                                    <h4>${FlorraAPI.escapeHtml(b.customer_name)}</h4>
+                                    <p>${FlorraAPI.escapeHtml(b.customer_phone)} • Total: <strong>₹${FlorraAPI.escapeHtml(b.grand_total)}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            window.viewBill = async function(id) {
+                activeBillId = id;
+                try {
+                    const b = await FlorraAPI.apiFetch(`/api/admin/bills/${id}/`);
+                    const itemsHtml = (b.items || []).map(it => `
+                        <tr>
+                            <td style="padding:6px 0;">${FlorraAPI.escapeHtml(it.item_name)} (${FlorraAPI.escapeHtml(it.size)})</td>
+                            <td style="text-align:right;">${it.quantity}</td>
+                            <td style="text-align:right;">₹${it.rate}</td>
+                            <td style="text-align:right;font-weight:600;">₹${it.amount}</td>
+                        </tr>
+                    `).join('');
+
+                    document.getElementById('bill-modal-body').innerHTML = `
+                        <h2>Invoice ${FlorraAPI.escapeHtml(b.bill_no)}</h2>
+                        <p style="color:var(--text-secondary);margin-bottom:1rem;">${FlorraAPI.escapeHtml(b.customer_name)} • ${FlorraAPI.escapeHtml(b.customer_phone)}<br>${FlorraAPI.escapeHtml(b.customer_address)}</p>
+                        <table style="width:100%;border-collapse:collapse;margin-bottom:1rem;">
+                            <thead><tr style="border-bottom:1px solid var(--border-color);"><th style="text-align:left;">Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amt</th></tr></thead>
+                            <tbody>${itemsHtml}</tbody>
+                        </table>
+                        <div style="border-top:1px solid var(--border-color);padding-top:0.8rem;display:grid;gap:4px;text-align:right;">
+                            <div>Subtotal: ₹${b.subtotal}</div>
+                            <div>GST (${b.gst_percentage}%): ₹${b.gst_amount}</div>
+                            <div>Discount: -₹${b.discount} | Loading: +₹${b.loading}</div>
+                            <div style="font-size:1.25rem;font-weight:700;">Grand Total: ₹${b.grand_total} (${b.status})</div>
+                        </div>
+                    `;
+                    document.getElementById('bill-modal').style.display = 'flex';
+                } catch (err) {
+                    FlorraAPI.showToast(err.message, 'error');
+                }
+            };
+
+            document.getElementById('mark-paid-btn').addEventListener('click', async () => {
+                if (!activeBillId) return;
+                try {
+                    await FlorraAPI.apiFetch(`/api/admin/bills/${activeBillId}/status/`, {
+                        method: 'PATCH',
+                        body: { status: 'Paid' }
+                    });
+                    FlorraAPI.showToast('Bill marked as Paid', 'success');
+                    document.getElementById('bill-modal').style.display = 'none';
+                    loadBills();
+                } catch (err) {
+                    FlorraAPI.showToast(err.message, 'error');
+                }
+            });
+
+            searchEl.addEventListener('input', loadBills);
+            statusEl.addEventListener('change', loadBills);
+            loadBills();
+        });
+    </script>
+</body>
+</html>

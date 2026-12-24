@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Comparison | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="notifications.html" class="nav-icon-btn" aria-label="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </a>
+                <a href="login.html" class="nav-icon-btn" aria-label="Profile">
+                    <i class="fa-regular fa-user"></i>
+                </a>
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="quotations-wrapper" style="padding-top: 8rem; padding-bottom: 6rem;">
+        <div class="container comparison-container">
+            
+            <div class="req-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;">
+                <a href="product-detail.html" class="back-btn" style="text-decoration: none; color: var(--text-primary); font-size: 1.2rem;"><i class="fa-solid fa-arrow-left"></i></a>
+                <h1 style="letter-spacing: 4px; font-weight: 600; font-size: 1.5rem; margin: 0; text-align: center; flex: 1;">C O M P A R I S O N</h1>
+                <button class="btn btn-sm badge-outline" style="border-radius: 4px; border: none; background: var(--bg-alt);">C L E A R</button>
+            </div>
+
+            <div class="compare-grid">
+                
+                <!-- Labels Column (Desktop Only) -->
+                <div class="compare-col compare-label-col d-none-mobile">
+                    <div class="compare-header-cell" style="height: 400px;">VS</div>
+                    <div class="compare-cell">Material</div>
+                    <div class="compare-cell">Finish</div>
+                    <div class="compare-cell">Dimensions</div>
+                    <div class="compare-cell">Thickness</div>
+                    <div class="compare-cell">Coverage / Box</div>
+                    <div class="compare-cell">Availability</div>
+                    <div class="compare-cell" style="border-bottom: none;">Action</div>
+                </div>
+
+                <!-- Product 1 -->
+                <div class="compare-col">
+                    <div class="compare-header-cell" style="height: 400px;">
+                        <button class="btn btn-sm badge-outline" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
+                        <img src="assets/marble.png" class="compare-img" alt="Carrara White Marble">
+                        <h3 class="compare-product-title">Carrara White Marble</h3>
+                        <p class="compare-product-price">₹4.25 / sq.ft</p>
+                    </div>
+                    <div class="compare-cell"><span class="d-mobile-label">Material</span>Porcelain</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Finish</span>Polished High-Gloss</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Dimensions</span>600x1200mm</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Thickness</span>9mm</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Coverage</span>2 Tiles / 15.5 sq.ft</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Status</span><span class="pro-badge badge-stock">IN STOCK</span></div>
+                    <div class="compare-cell" style="justify-content: center; border-bottom: none;">
+                        <a href="request-quotation.html" class="btn btn-primary" style="width: 100%; text-align: center; border-radius: var(--radius-md);">Get Quote</a>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="compare-col">
+                    <div class="compare-header-cell" style="height: 400px;">
+                        <button class="btn btn-sm badge-outline" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
+                        <img src="assets/bathroom.png" class="compare-img" alt="Nero Marquina">
+                        <h3 class="compare-product-title">Nero Marquina</h3>
+                        <p class="compare-product-price">₹5.50 / sq.ft</p>
+                    </div>
+                    <div class="compare-cell"><span class="d-mobile-label">Material</span>Ceramic</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Finish</span>Matte Texture</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Dimensions</span>800x1600mm</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Thickness</span>12mm</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Coverage</span>2 Tiles / 27.5 sq.ft</div>
+                    <div class="compare-cell"><span class="d-mobile-label">Status</span><span class="pro-badge badge-outline">2-3 WEEKS</span></div>
+                    <div class="compare-cell" style="justify-content: center; border-bottom: none;">
+                        <a href="request-quotation.html" class="btn btn-primary" style="width: 100%; text-align: center; border-radius: var(--radius-md);">Get Quote</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const grid = document.querySelector('.compare-grid');
+            const clearBtn = document.querySelector('.req-header button');
+
+            function getCompareList() {
+                try { return JSON.parse(localStorage.getItem('florra_compare') || '[]'); } catch { return []; }
+            }
+
+            function renderCompare(items) {
+                const labelCol = `
+                    <div class="compare-col compare-label-col d-none-mobile">
+                        <div class="compare-header-cell" style="height: 400px;">VS</div>
+                        <div class="compare-cell">Material / Brand</div>
+                        <div class="compare-cell">Finish</div>
+                        <div class="compare-cell">Dimensions</div>
+                        <div class="compare-cell">Thickness</div>
+                        <div class="compare-cell">Coverage / Box</div>
+                        <div class="compare-cell">Availability</div>
+                        <div class="compare-cell" style="border-bottom: none;">Action</div>
+                    </div>
+                `;
+
+                if (!items || items.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);">
+                            <p style="margin-bottom:1rem;font-weight:600;">No products selected for comparison.</p>
+                            <a href="catalog.html" class="btn btn-primary">Browse Catalog</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const cols = items.map((p, idx) => {
+                    const inStock = Number(p.stock || 0) > 0;
+                    return `
+                        <div class="compare-col">
+                            <div class="compare-header-cell" style="height: 400px;">
+                                <button class="btn btn-sm badge-outline remove-compare-btn" data-index="${idx}" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
+                                <img src="${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}" class="compare-img" alt="${FlorraAPI.escapeHtml(p.tile_name)}">
+                                <h3 class="compare-product-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
+                                <p class="compare-product-price">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</p>
+                            </div>
+                            <div class="compare-cell"><span class="d-mobile-label">Brand</span>${FlorraAPI.escapeHtml(p.brand_name || p.category || 'Premium')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Finish</span>${FlorraAPI.escapeHtml(p.finish || 'Standard')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Dimensions</span>${FlorraAPI.escapeHtml(p.size || '600x1200mm')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Thickness</span>${FlorraAPI.escapeHtml(p.thickness || '9mm')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Coverage</span>${FlorraAPI.escapeHtml(p.coverage || '1.44m²/box')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Status</span><span class="pro-badge ${inStock ? 'badge-stock' : 'badge-outline'}">${inStock ? 'IN STOCK' : 'ON ORDER'}</span></div>
+                            <div class="compare-cell" style="justify-content: center; border-bottom: none;">
+                                <a href="request-quotation.html?id=${p.id}" class="btn btn-primary" style="width: 100%; text-align: center; border-radius: var(--radius-md);">Get Quote</a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.innerHTML = labelCol + cols;
+
+                grid.querySelectorAll('.remove-compare-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-index'));
+                        const current = getCompareList();
+                        current.splice(idx, 1);
+                        localStorage.setItem('florra_compare', JSON.stringify(current));
+                        renderCompare(current);
+                    });
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    localStorage.removeItem('florra_compare');
+                    renderCompare([]);
+                });
+            }
+
+            let items = getCompareList();
+            if (items.length === 0) {
+                try {
+                    const all = await FlorraAPI.apiFetch('/api/products/');
+                    if (all && all.length >= 2) {
+                        items = all.slice(0, 2);
+                        localStorage.setItem('florra_compare', JSON.stringify(items));
+                    }
+                } catch {}
+            }
+            renderCompare(items);
+        });
+    </script>
+</body>
+</html>

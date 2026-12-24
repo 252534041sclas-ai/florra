@@ -1,0 +1,258 @@
+/* Overriding the default Authentication Layout to match Mockup Floating Card */
+
+.auth-wrapper {
+    display: flex !important;
+    min-height: 100vh !important;
+    width: 100vw !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: var(--bg-alt) !important;
+    padding: 2rem !important;
+}
+
+.auth-card {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    height: 80vh;
+    min-height: 700px;
+    background-color: var(--bg-base);
+    border-radius: 24px;
+    box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    position: relative;
+    /* Smooth Entrance Animation */
+    animation: authCardEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform: translateY(40px);
+    opacity: 0;
+}
+
+@keyframes authCardEntrance {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.auth-sidebar {
+    width: 40% !important;
+    height: auto !important;
+    border-radius: 20px !important;
+    margin: 1rem !important;
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.8) 100%);
+    pointer-events: none;
+}
+
+.auth-sidebar-overlay {
+    position: relative;
+    z-index: 2;
+    padding: 3rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    height: 100% !important;
+    background: none !important;
+    color: #ffffff !important;
+}
+
+.auth-sidebar-overlay h1, 
+.auth-sidebar-overlay h2, 
+.auth-sidebar-overlay p,
+.auth-sidebar-overlay a,
+.auth-sidebar-overlay i {
+    color: #ffffff !important;
+}
+
+@keyframes luxuryTextShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+.brand-animate {
+    background: linear-gradient(
+        90deg,
+        #ffffff 20%,
+        #e0e0e0 40%,
+        #808080 50%,
+        #e0e0e0 60%,
+        #ffffff 80%
+    );
+    background-size: 200% auto;
+    color: transparent !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    animation: luxuryTextShimmer 6s linear infinite;
+    display: inline-block;
+    text-shadow: none !important;
+}
+
+.auth-sidebar-overlay .logo {
+    position: absolute;
+    top: 3rem;
+    left: 3rem;
+}
+
+.auth-main {
+    width: 60% !important;
+    padding: 3rem 6rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+
+.auth-header h2 {
+    font-size: 2.5rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.auth-header p {
+    font-size: 1.1rem !important;
+    color: var(--text-secondary) !important;
+    margin-bottom: 2rem !important;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+    /* Staggered animation for inputs */
+    animation: authFadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.form-group:nth-child(1) { animation-delay: 0.2s; }
+.form-group:nth-child(2) { animation-delay: 0.3s; }
+.form-group:nth-child(3) { animation-delay: 0.4s; }
+.form-group:nth-child(4) { animation-delay: 0.5s; }
+
+@keyframes authFadeRight {
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.auth-input {
+    width: 100%;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    padding: 1.2rem 1.5rem !important;
+    font-size: 1rem !important;
+    color: var(--text-primary) !important;
+    transition: all 0.3s ease !important;
+    font-weight: 500;
+}
+
+.auth-input:focus {
+    background: var(--bg-base) !important;
+    border-color: var(--text-primary) !important;
+    box-shadow: 0 0 0 2px var(--border-color) !important;
+    transform: translateY(-2px);
+    outline: none;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+button[type="submit"].btn-primary {
+    background: var(--text-primary) !important;
+    color: var(--bg-base) !important;
+    border-radius: 12px !important;
+    padding: 1.2rem !important;
+    font-weight: 600 !important;
+    font-size: 1.1rem !important;
+    border: none !important;
+    margin-top: 1rem;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    animation: authFadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    opacity: 0;
+    transform: translateX(-20px);
+    box-shadow: var(--shadow-sm) !important;
+}
+
+button[type="submit"].btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-md) !important;
+    opacity: 0.9;
+}
+
+.btn-social {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    padding: 1rem !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+    transition: all 0.3s ease !important;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.8rem;
+    cursor: pointer;
+}
+
+.btn-social:hover {
+    background: var(--bg-alt) !important;
+    transform: translateY(-2px);
+}
+
+.auth-divider {
+    margin: 2rem 0 !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.9rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+}
+
+/* Specific Two-Column Layout for the Social Buttons shown in mockup */
+.social-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    animation: authFadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+/* Hide old header logo on desktop for ultra-sleek look */
+@media (min-width: 1024px) {
+    .auth-logo { display: none !important; }
+}
+
+@media (max-width: 1024px) {
+    .auth-card {
+        flex-direction: column;
+        height: auto;
+        min-height: auto;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .auth-wrapper { padding: 0 !important; }
+    .auth-sidebar {
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        height: 300px !important;
+    }
+    .auth-sidebar-overlay .logo { top: 1.5rem; left: 1.5rem; }
+    .auth-main {
+        width: 100% !important;
+        padding: 3rem 2rem !important;
+    }
+}
+

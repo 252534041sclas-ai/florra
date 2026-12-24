@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorites | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+            </div>
+        </div>
+    </nav>
+
+    <!-- 4K Custom Banner -->
+    <header class="banner-header" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url('assets/floor.png') center/cover;">
+        <div class="container">
+            <h1 style="font-size: 2.8rem; font-weight: 700; margin-bottom: 0.8rem;">Saved Favorites</h1>
+            <p style="font-size: 1.1rem; color: rgba(255,255,255,0.9);">Manage your pinned architectural surface collections seamlessly.</p>
+        </div>
+    </header>
+
+    <main class="quotations-wrapper" style="padding-top: 3rem;">
+        <div class="container">
+            <div class="view-controls">
+                <div class="view-toggle">
+                    <button class="view-btn active"><i class="fa-solid fa-grip"></i> Grid</button>
+                    <button class="view-btn"><i class="fa-solid fa-list-ul"></i> List</button>
+                </div>
+            </div>
+
+            <div class="favorites-meta" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <p class="text-muted" style="margin: 0;">4 items saved</p>
+                <div class="favorites-action" style="font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+                    Select to Compare
+                </div>
+            </div>
+
+            <!-- Favorites Grid mapped from Catalog -->
+            <div class="catalog-grid favorites-grid">
+                <!-- Item 1 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/marble.png');">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/bathroom.png');">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Bathroom</span>
+                        <h3 class="catalog-item-title">Charcoal Rustic Slate</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹38 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Item 4 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/hero_bg.png');">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Wall Tile</span>
+                        <h3 class="catalog-item-title">Carrara Elegance</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹42 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="favorites-footer" style="margin-top: 4rem; text-align: center;">
+                <a href="product-detail.html" class="btn btn-massive-black" style="display: block; width: 100%; max-width: 400px; margin: 0 auto; text-decoration: none;">
+                    <i class="fa-solid fa-file-invoice"></i> Request Quotation
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const navbar = document.getElementById('navbar');
+            if (navbar) navbar.classList.add('scrolled');
+
+            if (!FlorraAPI.requireAuth()) return;
+
+            const grid = document.querySelector('.favorites-grid');
+            const countEl = document.querySelector('.favorites-meta .text-muted');
+
+            async function loadFavorites() {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);">Loading favorites...</div>';
+                try {
+                    const favs = await FlorraAPI.apiFetch('/api/favorites/');
+                    if (countEl) countEl.textContent = `${favs.length} item${favs.length === 1 ? '' : 's'} saved`;
+
+                    if (!favs || favs.length === 0) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);font-weight:600;">No favorites added yet. <a href="catalog.html" style="text-decoration:underline;color:var(--text-primary);">Browse Catalog</a></div>';
+                        return;
+                    }
+
+                    grid.innerHTML = favs.map(p => `
+                        <div class="catalog-item">
+                            <div class="catalog-item-img" style="background-image: url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}'); cursor:pointer;" onclick="window.location.href='product-detail.html?id=${p.id}'">
+                                <button class="wishlist-btn active" data-id="${p.id}" aria-label="Remove Favorite">
+                                    <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+                                </button>
+                            </div>
+                            <div class="catalog-item-details" style="cursor:pointer;" onclick="window.location.href='product-detail.html?id=${p.id}'">
+                                <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category || 'Tile')}</span>
+                                <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
+                                <p class="catalog-item-model" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.8rem; font-weight: 500;">${FlorraAPI.escapeHtml(p.size || '')}</p>
+                                <div class="catalog-item-footer">
+                                    <span class="catalog-item-price" style="font-weight: 600;">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
+                                    <a href="product-detail.html?id=${p.id}" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    grid.querySelectorAll('.wishlist-btn').forEach(btn => {
+                        btn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            const pid = btn.getAttribute('data-id');
+                            try {
+                                await FlorraAPI.apiFetch(`/api/favorites/${pid}/`, { method: 'DELETE' });
+                                FlorraAPI.showToast('Removed from favorites', 'info');
+                                loadFavorites();
+                            } catch (err) {
+                                FlorraAPI.showToast(err.message || 'Could not remove favorite', 'error');
+                            }
+                        });
+                    });
+                } catch (err) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            loadFavorites();
+        });
+    </script>
+</body>
+</html>

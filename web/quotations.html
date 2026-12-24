@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Quotations | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 4K Custom Banner -->
+    <header class="banner-header" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('assets/bathroom.png') center/cover fixed;">
+        <div class="container">
+            <h1 style="font-size: 2.8rem; font-weight: 700; margin-bottom: 0.8rem;">My Quotations</h1>
+            <p style="font-size: 1.1rem; color: rgba(255,255,255,0.9);">Track all active orders, price estimates, and architectural invoices.</p>
+        </div>
+    </header>
+
+    <main class="quotations-wrapper" style="padding-top: 3rem;">
+        <div class="container">
+            <div class="quotation-filters">
+                <button class="quote-pill active">All</button>
+                <button class="quote-pill">Pending</button>
+                <button class="quote-pill">Quotation</button>
+                <button class="quote-pill">Rejected</button>
+            </div>
+
+            <div class="quotations-grid">
+                
+                <!-- Quote 1 -->
+                <a href="quotation-detail.html" class="quotation-card">
+                    <div class="quote-card-header">
+                        <div>
+                            <div class="quote-id">#Q-2023-88</div>
+                            <div class="quote-date">Oct 12, 2023</div>
+                        </div>
+                        <div class="status-badge success">
+                            <i class="fa-solid fa-circle-check"></i> Responded
+                        </div>
+                    </div>
+                    <div class="quote-card-body">
+                        <div class="quote-card-img quote-img-placeholder">
+                            <i class="fa-regular fa-image"></i>
+                        </div>
+                        <div class="quote-card-info">
+                            <h4>Carrara White Marble</h4>
+                            <p>600x1200mm • Glossy</p>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Quote 2 -->
+                <a href="#" class="quotation-card">
+                    <div class="quote-card-header">
+                        <div>
+                            <div class="quote-id">#Q-2023-89</div>
+                            <div class="quote-date">Oct 14, 2023</div>
+                        </div>
+                        <div class="status-badge pending">
+                            <i class="fa-solid fa-clock"></i> Pending
+                        </div>
+                    </div>
+                    <div class="quote-card-body">
+                        <div class="quote-card-img quote-img-placeholder">
+                            <i class="fa-regular fa-image"></i>
+                        </div>
+                        <div class="quote-card-info">
+                            <h4>Onyx Gold Verve</h4>
+                            <p>800x1600mm • Matte</p>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Quote 3 -->
+                <a href="#" class="quotation-card">
+                    <div class="quote-card-header">
+                        <div>
+                            <div class="quote-id">#Q-2023-91</div>
+                            <div class="quote-date">Oct 18, 2023</div>
+                        </div>
+                        <div class="status-badge success">
+                            <i class="fa-solid fa-circle-check"></i> Responded
+                        </div>
+                    </div>
+                    <div class="quote-card-body">
+                        <div class="quote-card-img quote-img-placeholder">
+                            <i class="fa-regular fa-image"></i>
+                        </div>
+                        <div class="quote-card-info">
+                            <h4>Charcoal Rustic Slate</h4>
+                            <p>600x600mm • Textured</p>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <i class="fa-solid fa-gem"></i> Florra
+                </a>
+                <p>Curators of the world's finest architectural surfaces.</p>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Florra. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+
+            const grid = document.querySelector('.quotations-grid');
+            const tabs = document.querySelectorAll('.quotation-filters .quote-pill');
+            let allEnquiries = [];
+            let activeFilter = 'all';
+
+            function parseEnquiryMessage(msg) {
+                const text = msg || '';
+                const getField = (label) => {
+                    const m = text.match(new RegExp(`^${label}:\\s*(.+)$`, 'mi'));
+                    return m ? m[1].trim() : '';
+                };
+                return {
+                    product: getField('Product') || 'Tile Quotation',
+                    category: getField('Category'),
+                    image: getField('Product Image'),
+                    details: getField('Details') || getField('Room Type') || 'Custom Enquiry'
+                };
+            }
+
+            function formatStatus(status) {
+                const s = (status || 'new').toLowerCase();
+                if (s === 'quoted' || s === 'resolved') {
+                    return { cls: 'success', icon: 'fa-circle-check', label: s === 'quoted' ? 'Responded' : 'Resolved' };
+                }
+                if (s === 'rejected') {
+                    return { cls: 'rejected', icon: 'fa-circle-xmark', label: 'Rejected' };
+                }
+                return { cls: 'pending', icon: 'fa-clock', label: 'Pending' };
+            }
+
+            function renderQuotations() {
+                const filtered = allEnquiries.filter(eq => {
+                    if (activeFilter === 'all') return true;
+                    const s = (eq.status || 'new').toLowerCase();
+                    if (activeFilter === 'pending') return s === 'new' || s === 'follow_up' || s === 'site_visit';
+                    if (activeFilter === 'quotation') return s === 'quoted' || s === 'resolved';
+                    return s.includes(activeFilter);
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);font-weight:600;">No quotations found. <a href="catalog.html" style="text-decoration:underline;color:var(--text-primary);">Browse Catalog</a></div>';
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(eq => {
+                    const parsed = parseEnquiryMessage(eq.message);
+                    const st = formatStatus(eq.status);
+                    const refId = eq.reference || `#Q-${eq.id}`;
+                    const dateStr = eq.created_at ? new Date(eq.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+                    const imgSrc = eq.product_image || parsed.image || '';
+                    const imgHtml = imgSrc
+                        ? `<div class="quote-card-img" style="background-image:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(imgSrc))}');background-size:cover;background-position:center;"></div>`
+                        : `<div class="quote-card-img quote-img-placeholder"><i class="fa-regular fa-image"></i></div>`;
+
+                    return `
+                        <a href="quotation-detail.html?id=${eq.id}" class="quotation-card">
+                            <div class="quote-card-header">
+                                <div>
+                                    <div class="quote-id">${FlorraAPI.escapeHtml(refId)}</div>
+                                    <div class="quote-date">${FlorraAPI.escapeHtml(dateStr)}</div>
+                                </div>
+                                <div class="status-badge ${st.cls}">
+                                    <i class="fa-solid ${st.icon}"></i> ${FlorraAPI.escapeHtml(st.label)}
+                                </div>
+                            </div>
+                            <div class="quote-card-body">
+                                ${imgHtml}
+                                <div class="quote-card-info">
+                                    <h4>${FlorraAPI.escapeHtml(parsed.product)}</h4>
+                                    <p>${FlorraAPI.escapeHtml(parsed.details)}</p>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeFilter = tab.textContent.trim().toLowerCase();
+                    renderQuotations();
+                });
+            });
+
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-secondary);">Loading your quotations...</div>';
+            try {
+                allEnquiries = await FlorraAPI.apiFetch('/api/admin/enquiries/');
+                renderQuotations();
+            } catch (err) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

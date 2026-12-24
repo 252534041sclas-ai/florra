@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Account | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-catalog.html">Catalog</a></li>
+                <li><a href="admin-enquiries.html">Enquiries</a></li>
+                <li><a href="admin-bills.html">Bills</a></li>
+                <li><a href="admin-account.html">Account</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="account-wrapper" style="padding-top: 6rem; padding-bottom: 5rem;">
+        <div class="account-header-banner">
+            <div class="container account-header-content">
+                <div class="header-left">
+                    <div class="avatar-container">
+                        <div class="avatar-circle" id="admin-avatar-circle" style="overflow:hidden;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-user-shield"></i></div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 class="account-name" id="admin-name">Admin User</h2>
+                        <p class="account-email" id="admin-email">admin@florra.com</p>
+                        <div class="account-badge" id="admin-role-badge"><i class="fa-solid fa-shield"></i> ADMIN</div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <a href="index.html" class="btn btn-outline">Customer Storefront</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container account-dashboard" style="max-width:700px;margin-top:2rem;">
+            <div class="account-menu-card">
+                <a href="admin-staff.html" class="account-menu-item" style="text-decoration:none;color:inherit;">
+                    <div class="menu-item-left"><div class="menu-icon"><i class="fa-solid fa-users-gear"></i></div><span>Manage Staff</span></div>
+                    <i class="fa-solid fa-chevron-right menu-arrow"></i>
+                </a>
+                <a href="admin-reports.html" class="account-menu-item" style="text-decoration:none;color:inherit;">
+                    <div class="menu-item-left"><div class="menu-icon"><i class="fa-solid fa-chart-pie"></i></div><span>Monthly Reports</span></div>
+                    <i class="fa-solid fa-chevron-right menu-arrow"></i>
+                </a>
+                <div class="account-menu-item logout-item" style="cursor:pointer;">
+                    <div class="menu-item-left"><div class="menu-icon logout-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></div><span>Logout</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const user = FlorraAPI.getUser() || {};
+            const avatarCircle = document.getElementById('admin-avatar-circle');
+
+            const renderAvatar = (imgPath) => {
+                if (!avatarCircle || !imgPath) return;
+                const imgUrl = FlorraAPI.getImageUrl(imgPath, '');
+                if (imgUrl) {
+                    avatarCircle.innerHTML = `<img src="${FlorraAPI.escapeHtml(imgUrl)}" alt="Admin Profile" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-user-shield\\'></i>';">`;
+                }
+            };
+
+            document.getElementById('admin-name').textContent = user.full_name || 'Admin';
+            document.getElementById('admin-email').textContent = user.email || '';
+
+            const role = localStorage.getItem('florra_admin_role') || 'ADMIN';
+            document.getElementById('admin-role-badge').innerHTML = `<i class="fa-solid fa-shield"></i> ${FlorraAPI.escapeHtml(role.toUpperCase())}`;
+
+            if (user.profile_image) {
+                renderAvatar(user.profile_image);
+            } else if (user.email) {
+                // Auto-sync live profile_image from backend even for older sessions
+                try {
+                    const staff = await FlorraAPI.apiFetch('/api/admin/staff/');
+                    const list = Array.isArray(staff) ? staff : [];
+                    const me = list.find(a => (a.email || '').toLowerCase() === user.email.toLowerCase());
+                    if (me && me.profile_image) {
+                        renderAvatar(me.profile_image);
+                        FlorraAPI.setSession({
+                            email: me.email,
+                            full_name: me.full_name,
+                            profile_image: me.profile_image
+                        });
+                    }
+                } catch {
+                    // Keep default shield icon
+                }
+            }
+        });
+    </script>
+</body>
+</html>

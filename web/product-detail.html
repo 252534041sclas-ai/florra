@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Florra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .product-desktop-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        @media (min-width: 900px) {
+            .product-desktop-layout {
+                grid-template-columns: 1fr 1fr;
+                gap: 5rem;
+            }
+            .product-hero-img {
+                height: 600px;
+                position: sticky;
+                top: 100px;
+            }
+            .product-meta h2 {
+                font-size: 3rem;
+            }
+            .price-huge {
+                font-size: 3rem;
+            }
+            .catalog-grid.similar-products {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-gem"></i> Florra
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="catalog.html">Catalog</a></li>
+                <li><a href="quotations.html">Quotations</a></li>
+                <li><a href="login.html">Account</a></li>
+                <li><a href="index.html#contact" class="btn btn-primary btn-sm">Book Consultation</a></li>
+            </ul>
+            <div class="nav-actions">
+            </div>
+        </div>
+    </nav>
+
+    <main class="product-wrapper" style="padding-top: 8rem; padding-bottom: 4rem;">
+        <div class="container">
+            
+            <div class="detail-header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                <a href="catalog.html" class="back-btn" onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }" style="text-decoration: none; color: var(--text-primary); font-size: 1.2rem;"><i class="fa-solid fa-arrow-left"></i></a>
+                <h1 class="detail-title" style="letter-spacing: 4px; font-weight: 600; font-size: 1.2rem; margin: 0; text-align: center; flex: 1;">D E T A I L S</h1>
+                <button class="action-btn" style="border:none;background:var(--bg-surface);font-size:1.2rem;cursor:pointer;color:var(--text-secondary);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);transition:var(--transition);"><i class="fa-regular fa-heart"></i></button>
+            </div>
+
+            <div class="product-desktop-layout">
+                <!-- Left Column: Image -->
+                <div class="product-gallery">
+                    <div class="product-hero-img" style="background-image: url('assets/marble.png');">
+                        <!-- pagination mockups -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Information -->
+                <div class="product-info-wrapper">
+                    
+                    <div class="product-badges">
+                        <span class="pro-badge badge-outline">PORCELAIN</span>
+                        <span class="pro-badge badge-stock">IN STOCK</span>
+                    </div>
+
+                    <div class="product-title-row">
+                        <div class="product-meta">
+                            <h2>Statuario White</h2>
+                            <p><i class="fa-solid fa-swatchbook" style="margin-right: 8px;"></i> Model: FL-ST-042</p>
+                        </div>
+                        <div class="product-price-block">
+                            <div class="price-huge">₹4.25</div>
+                            <div class="price-unit">PER SQ.FT</div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons-grid" style="margin-bottom: 3rem;">
+                        <a href="comparison.html" class="act-btn" style="text-decoration: none;"><i class="fa-solid fa-code-compare"></i> COMPARE</a>
+                        <a href="calculator.html?from=product" class="act-btn" style="text-decoration: none;"><i class="fa-solid fa-calculator"></i> CALC</a>
+                        <a href="request-quotation.html" class="act-btn act-btn-primary"><i class="fa-solid fa-file-invoice"></i> ASK QUOTE</a>
+                    </div>
+
+                    <div class="spec-header">
+                        <h3 class="detail-block-title" style="margin: 0;"><i class="fa-solid fa-sliders"></i> Specifications</h3>
+                        <button class="btn btn-sm badge-outline" style="border-radius: 4px; padding: 0.4rem 1rem;">Data Sheet</button>
+                    </div>
+                    
+                    <div class="spec-grid" style="margin-bottom: 3rem;">
+                        <!-- Grid automatically adapts columns to width -->
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            <div class="spec-data">
+                                <h6>MATERIAL</h6>
+                                <p>GVT Porcelain</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <div class="spec-data">
+                                <h6>FINISH</h6>
+                                <p>High Gloss</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-arrows-up-down"></i></div>
+                            <div class="spec-data">
+                                <h6>THICKNESS</h6>
+                                <p>9mm</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-ruler-combined"></i></div>
+                            <div class="spec-data">
+                                <h6>SIZE</h6>
+                                <p>600x1200mm</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-chart-area"></i></div>
+                            <div class="spec-data">
+                                <h6>COVERAGE</h6>
+                                <p>1.44m²/box</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon"><i class="fa-solid fa-box-open"></i></div>
+                            <div class="spec-data">
+                                <h6>PACKING</h6>
+                                <p>2 Pcs / Box</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="description-box">
+                        <h3 class="detail-block-title"><i class="fa-solid fa-circle-info"></i> Description</h3>
+                        <p>Designed to mimic the luxury of Italian marble, the Statuario White brings an air of sophistication to any space. Ideal for large living rooms, hotels, and high-traffic commercial areas due to its durable vitrified body and stain resistant gloss finish.</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Similar Products Span Full Width -->
+            <div class="similar-products-header">
+                <h3>Similar Products</h3>
+                <a href="catalog.html" style="color: var(--text-primary); font-weight: 700; text-decoration: none;">See All</a>
+            </div>
+            
+            <div class="catalog-grid similar-products" style="margin-bottom: 4rem;">
+                <!-- Suggestion Item 1 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/hero_bg.png'); filter: brightness(0.8);">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Living</span>
+                        <h3 class="catalog-item-title">Nero Marquina</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹90 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestion Item 2 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/kitchen.png'); filter: contrast(1.2);">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Wall Tile</span>
+                        <h3 class="catalog-item-title">Pearl White Gloss</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹48 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suggestion Item 3 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/bathroom.png'); filter: sepia(0.5);">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Bathroom</span>
+                        <h3 class="catalog-item-title">Warm Travertine</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹55 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suggestion Item 4 -->
+                <div class="catalog-item">
+                    <div class="catalog-item-img" style="background-image: url('assets/marble.png'); filter: hue-rotate(30deg);">
+                        <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="catalog-item-details">
+                        <span class="catalog-item-category">Living</span>
+                        <h3 class="catalog-item-title">Onyx Gold Verve</h3>
+                        <div class="catalog-item-footer">
+                            <span class="catalog-item-price">₹75 / sq.ft</span>
+                            <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            let productId = params.get('id');
+
+            try {
+                let product = null;
+                if (productId) {
+                    product = await FlorraAPI.apiFetch(`/api/products/${productId}/`);
+                } else {
+                    const list = await FlorraAPI.apiFetch('/api/products/');
+                    if (list && list.length > 0) {
+                        product = list[0];
+                        productId = product.id;
+                    }
+                }
+
+                if (!product) {
+                    FlorraAPI.showToast('Product not found', 'error');
+                    return;
+                }
+
+                const heroImg = document.querySelector('.product-hero-img');
+                if (heroImg) {
+                    heroImg.style.backgroundImage = `url('${FlorraAPI.getImageUrl(product.image)}')`;
+                }
+
+                const badgesEl = document.querySelector('.product-badges');
+                if (badgesEl) {
+                    const inStock = Number(product.stock || 0) > 0;
+                    badgesEl.innerHTML = `
+                        <span class="pro-badge badge-outline">${FlorraAPI.escapeHtml((product.category || 'TILE').toUpperCase())}</span>
+                        <span class="pro-badge ${inStock ? 'badge-stock' : 'badge-outline'}">${inStock ? 'IN STOCK' : 'OUT OF STOCK'}</span>
+                    `;
+                }
+
+                const titleEl = document.querySelector('.product-meta h2');
+                const modelEl = document.querySelector('.product-meta p');
+                if (titleEl) titleEl.textContent = product.tile_name || 'Tile';
+                if (modelEl) modelEl.innerHTML = `<i class="fa-solid fa-swatchbook" style="margin-right: 8px;"></i> Model: ${FlorraAPI.escapeHtml(product.tile_no || 'FL-' + product.id)}`;
+
+                const priceEl = document.querySelector('.price-huge');
+                if (priceEl) priceEl.textContent = `₹${product.price}`;
+
+                const specItems = document.querySelectorAll('.spec-grid .spec-item');
+                const specValues = [
+                    { label: 'BRAND', val: product.brand_name || product.category || 'Premium' },
+                    { label: 'FINISH', val: product.finish || 'Standard' },
+                    { label: 'THICKNESS', val: product.thickness || '9mm' },
+                    { label: 'SIZE', val: product.size || '600x1200mm' },
+                    { label: 'COVERAGE', val: product.coverage || '1.44m²/box' },
+                    { label: 'COLOR', val: product.color || 'Natural' }
+                ];
+                specItems.forEach((item, idx) => {
+                    if (!specValues[idx]) return;
+                    const h6 = item.querySelector('h6');
+                    const p = item.querySelector('p');
+                    if (h6) h6.textContent = specValues[idx].label;
+                    if (p) p.textContent = specValues[idx].val;
+                });
+
+                const descEl = document.querySelector('.description-box p');
+                if (descEl) {
+                    descEl.textContent = product.description || 'Crafted for architectural excellence with high durability and refined surface aesthetics.';
+                }
+
+                // Wire Action Buttons
+                const actionLinks = document.querySelectorAll('.action-buttons-grid a');
+                if (actionLinks[0]) {
+                    actionLinks[0].addEventListener('click', (e) => {
+                        e.preventDefault();
+                        let compareList = [];
+                        try { compareList = JSON.parse(localStorage.getItem('florra_compare') || '[]'); } catch {}
+                        if (!compareList.some(c => c.id === product.id)) {
+                            if (compareList.length >= 3) compareList.shift();
+                            compareList.push(product);
+                            localStorage.setItem('florra_compare', JSON.stringify(compareList));
+                        }
+                        window.location.href = 'comparison.html';
+                    });
+                }
+                if (actionLinks[1]) {
+                    actionLinks[1].href = `calculator.html?from=product&id=${product.id}`;
+                }
+                if (actionLinks[2]) {
+                    actionLinks[2].href = `request-quotation.html?id=${product.id}`;
+                }
+
+                // Wire Favorite Heart Button
+                const favBtn = document.querySelector('.detail-header .action-btn');
+                if (favBtn) {
+                    const icon = favBtn.querySelector('i');
+                    let isFav = Boolean(product.is_favorite);
+                    const syncHeart = () => {
+                        favBtn.classList.toggle('active', isFav);
+                        icon.className = isFav ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+                        icon.style.color = isFav ? '#ef4444' : '';
+                    };
+                    syncHeart();
+
+                    favBtn.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        if (!FlorraAPI.requireAuth()) return;
+                        try {
+                            if (isFav) {
+                                await FlorraAPI.apiFetch(`/api/favorites/${product.id}/`, { method: 'DELETE' });
+                                isFav = false;
+                                FlorraAPI.showToast('Removed from favorites', 'info');
+                            } else {
+                                await FlorraAPI.apiFetch('/api/favorites/', { method: 'POST', body: { product_id: product.id } });
+                                isFav = true;
+                                FlorraAPI.showToast('Added to favorites', 'success');
+                            }
+                            syncHeart();
+                        } catch (err) {
+                            FlorraAPI.showToast(err.message || 'Could not update favorites', 'error');
+                        }
+                    });
+                }
+
+                // Load Similar Products
+                const simGrid = document.querySelector('.catalog-grid.similar-products');
+                if (simGrid) {
+                    const catParam = product.category ? `?category=${encodeURIComponent(product.category)}` : '';
+                    const related = await FlorraAPI.apiFetch(`/api/products/${catParam}`);
+                    const others = (related || []).filter(p => p.id !== product.id).slice(0, 4);
+                    if (others.length === 0) {
+                        simGrid.innerHTML = '<p style="color:var(--text-secondary);">No similar products found.</p>';
+                    } else {
+                        simGrid.innerHTML = others.map(p => `
+                            <div class="catalog-item" style="cursor:pointer;" onclick="window.location.href='product-detail.html?id=${p.id}'">
+                                <div class="catalog-item-img" style="background-image: url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}');"></div>
+                                <div class="catalog-item-details">
+                                    <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category || 'Tile')}</span>
+                                    <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
+                                    <div class="catalog-item-footer">
+                                        <span class="catalog-item-price">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
+                                        <a href="product-detail.html?id=${p.id}" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                FlorraAPI.showToast(err.message || 'Failed to load product details', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Staff | Florra Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
+        <div class="container nav-container">
+            <a href="admin-dashboard.html" class="logo"><i class="fa-solid fa-gem"></i> Florra Admin</a>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-staff.html">Staff</a></li>
+                <li><a href="admin-account.html">Account</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding: 7rem 0 5rem;">
+        <div class="container" style="max-width: 900px;">
+            <h1 style="margin-bottom: 1.5rem;">Manage Staff &amp; Admins</h1>
+
+            <form id="staff-form" class="account-menu-card" style="padding: 1.8rem; margin-bottom: 2rem; display: grid; gap: 1rem;">
+                <h3 style="margin:0;">Add Staff Member</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <input type="text" id="st-name" class="form-control" placeholder="Full Name" required>
+                    <input type="email" id="st-email" class="form-control" placeholder="Email Address" required>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <input type="password" id="st-pass" class="form-control" placeholder="Password" required>
+                    <select id="st-role" class="form-control">
+                        <option value="staff">Staff</option>
+                        <option value="manager">Manager</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="justify-self:start;padding:0.8rem 1.8rem;">Add Staff</button>
+            </form>
+
+            <div class="quotations-grid" id="staff-grid"></div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!FlorraAPI.requireAuth()) return;
+            const grid = document.getElementById('staff-grid');
+
+            async function loadStaff() {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2rem;">Loading staff...</div>';
+                try {
+                    const list = await FlorraAPI.apiFetch('/api/admin/staff/');
+                    grid.innerHTML = (list || []).map(s => `
+                        <div class="quotation-card">
+                            <div class="quote-card-header">
+                                <div>
+                                    <div class="quote-id">${FlorraAPI.escapeHtml(s.full_name)}</div>
+                                    <div class="quote-date">${FlorraAPI.escapeHtml(s.email)}</div>
+                                </div>
+                                <span class="status-badge success">${FlorraAPI.escapeHtml((s.role || 'staff').toUpperCase())}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;color:#dc2626;">${FlorraAPI.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            document.getElementById('staff-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await FlorraAPI.apiFetch('/api/admin/staff/', {
+                        method: 'POST',
+                        body: {
+                            full_name: document.getElementById('st-name').value.trim(),
+                            email: document.getElementById('st-email').value.trim(),
+                            password: document.getElementById('st-pass').value,
+                            role: document.getElementById('st-role').value
+                        }
+                    });
+                    FlorraAPI.showToast('Staff member added!', 'success');
+                    e.target.reset();
+                    loadStaff();
+                } catch (err) {
+                    FlorraAPI.showToast(err.message || 'Failed to add staff', 'error');
+                }
+            });
+
+            loadStaff();
+        });
+    </script>
+</body>
+</html>
