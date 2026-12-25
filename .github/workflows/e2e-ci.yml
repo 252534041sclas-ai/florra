@@ -182,3 +182,55 @@ jobs:
           path: |
             test-artifacts/android/
             appium.log
+
+  master-test-report:
+    name: Master Test Report Summary
+    runs-on: ubuntu-latest
+    needs: [web-e2e-selenium, security-scan, load-test, android-build-and-appium]
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download Web E2E report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: web-e2e-report
+          path: test-artifacts/web
+
+      - name: Download Security report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: security-scan-report
+          path: test-artifacts/security
+
+      - name: Download Load test report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: load-test-report
+          path: test-artifacts/load
+
+      - name: Download Android Appium report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: android-appium-report
+          path: test-artifacts/android
+
+      - name: Generate Master Test Report & Step Summary
+        run: node tests/generate-master-report.js
+
+      - name: Upload Master Test Report (CSV & Markdown)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-test-report
+          path: test-artifacts/master/
