@@ -1,0 +1,21 @@
+{
+  "name": "florra-e2e-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E2E (Selenium Web + Appium Android), load, and security testing suite for Florra (HTML/JS Web + Android Java + Django/FastAPI).",
+  "scripts": {
+    "test:web": "node web/run-web-tests.js",
+    "test:android": "node android/run-android-tests.js",
+    "test:load": "node load/load-test.js",
+    "test:security": "node security/security-check.js",
+    "test:all": "npm run test:web && npm run test:security && npm run test:load"
+  },
+  "dependencies": {
+    "autocannon": "^7.15.0",
+    "selenium-webdriver": "^4.27.0",
+    "webdriverio": "^9.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
