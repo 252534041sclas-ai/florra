@@ -86,9 +86,9 @@ jobs:
         working-directory: tests
         run: npm install
 
-      - name: Start multi-threaded web server (florra/web)
+      - name: Start fast Node.js static server (florra/web)
         run: |
-          nohup python -c "import functools, http.server; handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory='web'); server = http.server.ThreadingHTTPServer(('127.0.0.1', 3000), handler); server.serve_forever()" > load-server.log 2>&1 &
+          nohup node tests/load/static-server.js > load-server.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:3000/index.html > /dev/null; then break; fi
             sleep 1
@@ -134,20 +134,40 @@ jobs:
           name: florra-debug-apk
           path: frontend/app/build/outputs/apk/debug/*.apk
 
+      - name: Enable KVM for hardware-accelerated Android emulator
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo "KVM device not present; continuing with software acceleration."
+          fi
+
+      - name: Pre-install Appium and Node test dependencies
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+          cd tests && npm install
+
       - name: Run Android Appium + contract checks
         uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
         with:
-          api-level: 33
+          api-level: 29
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_4
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 2048
           script: |
-            npm install -g appium
-            appium driver install uiautomator2
             nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
-            sleep 8
-            cd tests && npm install && npm run test:android
+            for i in $(seq 1 20); do
+              if curl -sf http://127.0.0.1:4723/status > /dev/null; then break; fi
+              sleep 1
+            done
+            cd tests && npm run test:android
 
       - name: Fallback Android contract checks if emulator step failed
         if: always()

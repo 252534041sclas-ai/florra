@@ -77,18 +77,22 @@ async function runLiveAppiumChecks() {
   });
 
   try {
+    await driver.pause(2000);
     const activity = await driver.getCurrentActivity();
     reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches LoginActivity', `activity=${activity}`);
 
     const btnCust = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/btnCustomerLogin")');
+    await btnCust.waitForExist({ timeout: 15000 }).catch(() => {});
     reporter.record(await btnCust.isExisting(), 'Appium Live', 'Appium: Customer login tab visible');
 
     const btnAdmin = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/btnAdminLogin")');
+    await btnAdmin.waitForExist({ timeout: 10000 }).catch(() => {});
     reporter.record(await btnAdmin.isExisting(), 'Appium Live', 'Appium: Admin login tab visible');
 
     if (await btnAdmin.isExisting()) {
       await btnAdmin.click();
       const adminEmail = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/edtAdminEmail")');
+      await adminEmail.waitForDisplayed({ timeout: 10000 }).catch(() => {});
       reporter.record(await adminEmail.isDisplayed(), 'Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail');
     } else {
       reporter.blocked('Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail', 'tab missing');
@@ -97,6 +101,7 @@ async function runLiveAppiumChecks() {
     if (await btnCust.isExisting()) {
       await btnCust.click();
       const custEmail = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/edtCustomerEmail")');
+      await custEmail.waitForDisplayed({ timeout: 10000 }).catch(() => {});
       reporter.record(await custEmail.isDisplayed(), 'Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail');
     } else {
       reporter.blocked('Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail', 'tab missing');

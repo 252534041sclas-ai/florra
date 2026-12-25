@@ -78,6 +78,12 @@ function runBackendSecurityChecks() {
     if (reporter.count() < TARGET) reporter.record(!/\beval\s*\(/.test(code), 'Backend Security', `${rel}: no eval()`);
     if (reporter.count() < TARGET) reporter.record(!/shell\s*=\s*True/.test(code), 'Backend Security', `${rel}: no shell=True`);
   }
+
+  const runnerPy = path.join(ROOT, 'run_florra.py');
+  if (fs.existsSync(runnerPy) && reporter.count() < TARGET) {
+    const rCode = fs.readFileSync(runnerPy, 'utf8');
+    reporter.record(!/shell\s*=\s*True/.test(rCode), 'Launcher Security', 'run_florra.py: no shell=True');
+  }
 }
 
 function runAndroidSecurityChecks() {
