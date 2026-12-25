@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -33,7 +33,7 @@
             <div class="account-menu-card" style="padding: 1.8rem; margin-bottom: 1.5rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
                     <h3 id="eq-customer" style="margin:0;">Loading...</h3>
-                    <span id="eq-status" class="pro-badge badge-outline">â€”</span>
+                    <span id="eq-status" class="pro-badge badge-outline">—</span>
                 </div>
                 <p id="eq-contact" style="color:var(--text-secondary);margin-bottom:1rem;"></p>
                 <pre id="eq-message" style="white-space:pre-wrap;font-family:inherit;background:var(--bg-alt);padding:1rem;border-radius:10px;border:1px solid var(--border-color);"></pre>
@@ -43,7 +43,7 @@
                 <h3>Send Quotation Response</h3>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
                     <div>
-                        <label class="form-label">Quotation Price (â‚¹) *</label>
+                        <label class="form-label">Quotation Price (₹) *</label>
                         <input type="text" id="q-price" class="form-control" placeholder="e.g. 14500" required>
                     </div>
                     <div>
@@ -90,7 +90,7 @@
                     const formEl = document.getElementById('respond-form');
                     const banner = document.createElement('div');
                     banner.style.cssText = 'padding:0.75rem 1rem;border-radius:10px;background:rgba(22,163,74,0.12);color:#15803d;font-size:0.88rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;';
-                    banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> Already Responded â€” you can view or update your quotation below.';
+                    banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> Already Responded — you can view or update your quotation below.';
                     formEl.insertBefore(banner, formEl.firstChild);
                     const submitBtn = formEl.querySelector('button[type="submit"]');
                     if (submitBtn) submitBtn.textContent = 'Update Quotation Response';
@@ -98,7 +98,7 @@
                     statusEl.className = 'status-badge pending';
                     statusEl.innerHTML = `<i class="fa-solid fa-clock"></i> Pending`;
                 }
-                document.getElementById('eq-contact').textContent = `${eq.phone || ''} ${eq.customer_email ? 'â€¢ ' + eq.customer_email : ''}`;
+                document.getElementById('eq-contact').textContent = `${eq.phone || ''} ${eq.customer_email ? '• ' + eq.customer_email : ''}`;
                 document.getElementById('eq-message').textContent = eq.message || '';
 
                 // Display product image + name preview card

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -121,11 +121,11 @@
                     <div class="catalog-item">
                         <div class="catalog-item-img" style="background-image:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}');"></div>
                         <div class="catalog-item-details">
-                            <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category)} â€¢ Stock: ${p.stock}</span>
+                            <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category)} • Stock: ${p.stock}</span>
                             <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
-                            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.8rem;">${FlorraAPI.escapeHtml(p.size)} â€¢ ${FlorraAPI.escapeHtml(p.finish)}</p>
+                            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.8rem;">${FlorraAPI.escapeHtml(p.size)} • ${FlorraAPI.escapeHtml(p.finish)}</p>
                             <div class="catalog-item-footer" style="gap:0.5rem;">
-                                <span class="catalog-item-price">â‚¹${FlorraAPI.escapeHtml(p.price)}</span>
+                                <span class="catalog-item-price">₹${FlorraAPI.escapeHtml(p.price)}</span>
                                 <div style="display:flex;gap:0.5rem;">
                                     <a href="admin-add-product.html?id=${p.id}" class="btn btn-outline btn-sm">Edit</a>
                                     <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:0.4rem 0.7rem;cursor:pointer;" onclick="window.deleteProduct(${p.id})"><i class="fa-solid fa-trash"></i></button>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -70,10 +70,10 @@
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:2rem;">
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Total Revenue</small><h2 id="r-rev">â€”</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Estimated Profit</small><h2 id="r-profit" style="color:#16a34a;">â€”</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Confirmed Orders</small><h2 id="r-orders">â€”</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Conversion Rate</small><h2 id="r-conv">â€”</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Total Revenue</small><h2 id="r-rev">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Estimated Profit</small><h2 id="r-profit" style="color:#16a34a;">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Confirmed Orders</small><h2 id="r-orders">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Conversion Rate</small><h2 id="r-conv">—</h2></div>
             </div>
 
             <div class="account-menu-card" style="padding:1.5rem;margin-bottom:2rem;">
@@ -110,8 +110,8 @@
                         FlorraAPI.apiFetch(`/api/admin/reports/summary/?month=${m}&year=${y}`),
                         FlorraAPI.apiFetch(`/api/admin/reports/analytics/?month=${m}&year=${y}`)
                     ]);
-                    document.getElementById('r-rev').textContent = `â‚¹${sum.summary.total_revenue}`;
-                    document.getElementById('r-profit').textContent = `â‚¹${sum.summary.profit}`;
+                    document.getElementById('r-rev').textContent = `₹${sum.summary.total_revenue}`;
+                    document.getElementById('r-profit').textContent = `₹${sum.summary.profit}`;
                     document.getElementById('r-orders').textContent = sum.summary.confirmed_orders;
                     document.getElementById('r-conv').textContent = `${sum.summary.conversion_percentage}%`;
                     document.getElementById('r-insight').textContent = sum.insights.ai_insight;

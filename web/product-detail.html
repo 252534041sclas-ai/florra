@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -87,7 +87,7 @@
                             <p><i class="fa-solid fa-swatchbook" style="margin-right: 8px;"></i> Model: FL-ST-042</p>
                         </div>
                         <div class="product-price-block">
-                            <div class="price-huge">â‚¹4.25</div>
+                            <div class="price-huge">₹4.25</div>
                             <div class="price-unit">PER SQ.FT</div>
                         </div>
                     </div>
@@ -137,7 +137,7 @@
                             <div class="spec-icon"><i class="fa-solid fa-chart-area"></i></div>
                             <div class="spec-data">
                                 <h6>COVERAGE</h6>
-                                <p>1.44mÂ²/box</p>
+                                <p>1.44m²/box</p>
                             </div>
                         </div>
                         <div class="spec-item">
@@ -173,7 +173,7 @@
                         <span class="catalog-item-category">Living</span>
                         <h3 class="catalog-item-title">Nero Marquina</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">â‚¹90 / sq.ft</span>
+                            <span class="catalog-item-price">₹90 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -188,7 +188,7 @@
                         <span class="catalog-item-category">Wall Tile</span>
                         <h3 class="catalog-item-title">Pearl White Gloss</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">â‚¹48 / sq.ft</span>
+                            <span class="catalog-item-price">₹48 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -203,7 +203,7 @@
                         <span class="catalog-item-category">Bathroom</span>
                         <h3 class="catalog-item-title">Warm Travertine</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">â‚¹55 / sq.ft</span>
+                            <span class="catalog-item-price">₹55 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -218,7 +218,7 @@
                         <span class="catalog-item-category">Living</span>
                         <h3 class="catalog-item-title">Onyx Gold Verve</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">â‚¹75 / sq.ft</span>
+                            <span class="catalog-item-price">₹75 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -273,7 +273,7 @@
                 if (modelEl) modelEl.innerHTML = `<i class="fa-solid fa-swatchbook" style="margin-right: 8px;"></i> Model: ${FlorraAPI.escapeHtml(product.tile_no || 'FL-' + product.id)}`;
 
                 const priceEl = document.querySelector('.price-huge');
-                if (priceEl) priceEl.textContent = `â‚¹${product.price}`;
+                if (priceEl) priceEl.textContent = `₹${product.price}`;
 
                 const specItems = document.querySelectorAll('.spec-grid .spec-item');
                 const specValues = [
@@ -281,7 +281,7 @@
                     { label: 'FINISH', val: product.finish || 'Standard' },
                     { label: 'THICKNESS', val: product.thickness || '9mm' },
                     { label: 'SIZE', val: product.size || '600x1200mm' },
-                    { label: 'COVERAGE', val: product.coverage || '1.44mÂ²/box' },
+                    { label: 'COVERAGE', val: product.coverage || '1.44m²/box' },
                     { label: 'COLOR', val: product.color || 'Natural' }
                 ];
                 specItems.forEach((item, idx) => {
@@ -367,7 +367,7 @@
                                     <span class="catalog-item-category">${FlorraAPI.escapeHtml(p.category || 'Tile')}</span>
                                     <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
                                     <div class="catalog-item-footer">
-                                        <span class="catalog-item-price">â‚¹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
+                                        <span class="catalog-item-price">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
                                         <a href="product-detail.html?id=${p.id}" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                                     </div>
                                 </div>

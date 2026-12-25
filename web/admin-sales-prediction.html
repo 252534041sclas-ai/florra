@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -62,23 +62,23 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem;">
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Predicted 30-Day Revenue</small>
-                    <h2 id="p-rev" style="color:#16a34a;margin:0.35rem 0 0.15rem;">â€”</h2>
-                    <small id="p-units" style="color:var(--text-secondary);">â€” units est.</small>
+                    <h2 id="p-rev" style="color:#16a34a;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-units" style="color:var(--text-secondary);">— units est.</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Expected Growth</small>
-                    <h2 id="p-growth" style="margin:0.35rem 0 0.15rem;">â€”</h2>
+                    <h2 id="p-growth" style="margin:0.35rem 0 0.15rem;">—</h2>
                     <small id="p-source" style="color:var(--text-secondary);">vs normalized 30d base</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Model Confidence</small>
-                    <h2 id="p-conf" style="color:#4f46e5;margin:0.35rem 0 0.15rem;">â€”</h2>
-                    <small id="p-orders" style="color:var(--text-secondary);">â€” bills analyzed</small>
+                    <h2 id="p-conf" style="color:#4f46e5;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-orders" style="color:var(--text-secondary);">— bills analyzed</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Enquiry Demand (30d)</small>
-                    <h2 id="p-enq" style="color:#2563eb;margin:0.35rem 0 0.15rem;">â€”</h2>
-                    <small id="p-aov" style="color:var(--text-secondary);">Avg order: â€”</small>
+                    <h2 id="p-enq" style="color:#2563eb;margin:0.35rem 0 0.15rem;">—</h2>
+                    <small id="p-aov" style="color:var(--text-secondary);">Avg order: —</small>
                 </div>
             </div>
 
@@ -96,13 +96,13 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;">
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-fire"></i> High Demand Tile</small>
-                    <h3 id="p-high-name" style="margin:0.4rem 0 0.15rem;">â€”</h3>
-                    <small id="p-high-no" style="color:var(--text-secondary);">â€”</small>
+                    <h3 id="p-high-name" style="margin:0.4rem 0 0.15rem;">—</h3>
+                    <small id="p-high-no" style="color:var(--text-secondary);">—</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:#d97706;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-arrow-trend-down"></i> Slow-Moving Tile</small>
-                    <h3 id="p-low-name" style="margin:0.4rem 0 0.15rem;">â€”</h3>
-                    <small id="p-low-no" style="color:var(--text-secondary);">â€”</small>
+                    <h3 id="p-low-name" style="margin:0.4rem 0 0.15rem;">—</h3>
+                    <small id="p-low-no" style="color:var(--text-secondary);">—</small>
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
             const rangeEl = document.getElementById('p-actual-range');
             const btnForecast = document.getElementById('btn-mode-forecast');
             const btnActual = document.getElementById('btn-mode-actual');
-            const fmtINR = (v) => `â‚¹${Math.round(Number(v || 0)).toLocaleString('en-IN')}`;
+            const fmtINR = (v) => `₹${Math.round(Number(v || 0)).toLocaleString('en-IN')}`;
             let mode = 'forecast';
             let cachedData = null;
 
@@ -179,8 +179,8 @@
                     };
                     document.getElementById('p-source').textContent = srcMap[data.data_source] || 'vs normalized 30d base';
 
-                    document.getElementById('p-conf').textContent = `${data.confidence_score ?? 'â€”'}%`;
-                    document.getElementById('p-orders').textContent = `${data.orders_analyzed ?? 0} bills â€¢ ${data.active_days ?? 0} active days`;
+                    document.getElementById('p-conf').textContent = `${data.confidence_score ?? '—'}%`;
+                    document.getElementById('p-orders').textContent = `${data.orders_analyzed ?? 0} bills • ${data.active_days ?? 0} active days`;
                     document.getElementById('p-enq').textContent = data.enquiry_count ?? 0;
                     document.getElementById('p-aov').textContent = `Avg order: ${fmtINR(data.avg_order_value)}`;
 
@@ -199,7 +199,7 @@
                         { label: 'Last 3 Months', val: val3m, future: false },
                         { label: 'This Month', val: valTm, future: false },
                         { label: 'Next 15d', val: Number(chart.week4 || 0), future: true },
-                        { label: 'Days 16â€“30', val: Number(chart.week5 || 0), future: true }
+                        { label: 'Days 16–30', val: Number(chart.week5 || 0), future: true }
                     ]);
                 } else {
                     const actualAll = data.actual_data || {};
@@ -234,10 +234,10 @@
 
                     const g = Array.isArray(r.graph_data) ? r.graph_data : [0, 0, 0, 0, 0];
                     const labelSets = {
-                        this_month: ['Days 1â€“5', 'Days 6â€“10', 'Days 11â€“15', 'Days 16â€“20', 'Latest'],
+                        this_month: ['Days 1–5', 'Days 6–10', 'Days 11–15', 'Days 16–20', 'Latest'],
                         last_month: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Month End'],
                         last_3_months: ['3 Mo Ago', '2 Mo Ago', 'Last 6 Wks', 'Last 3 Wks', 'This Month'],
-                        yearly: ['Janâ€“Mar', 'Aprâ€“Jun', 'Julâ€“Sep', 'Octâ€“Nov', 'Dec (Now)']
+                        yearly: ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Nov', 'Dec (Now)']
                     };
                     const lbls = labelSets[key] || ['P1', 'P2', 'P3', 'P4', 'P5'];
                     renderBars([

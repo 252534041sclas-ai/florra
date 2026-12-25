@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -80,7 +80,7 @@
 
                         const quoteSummary = isResponded && (eq.quotation_price || eq.quotation_boxes || eq.quotation_delivery_time)
                             ? `<div style="margin-top:0.65rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(22,163,74,0.1);color:#15803d;font-size:0.78rem;font-weight:600;">
-                                <i class="fa-solid fa-check-double"></i> Responded${eq.quotation_price ? ` â€¢ â‚¹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : ''}${eq.quotation_boxes ? ` â€¢ ${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : ''}${eq.quotation_delivery_time ? ` â€¢ ${FlorraAPI.escapeHtml(String(eq.quotation_delivery_time))}` : ''}
+                                <i class="fa-solid fa-check-double"></i> Responded${eq.quotation_price ? ` • ₹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : ''}${eq.quotation_boxes ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : ''}${eq.quotation_delivery_time ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_delivery_time))}` : ''}
                                </div>`
                             : '';
 
@@ -96,7 +96,7 @@
                                 <div class="quote-card-header">
                                     <div>
                                         <div class="quote-id">${FlorraAPI.escapeHtml(eq.customer_name)}</div>
-                                        <div class="quote-date">${FlorraAPI.escapeHtml(eq.phone)} â€¢ ${FlorraAPI.escapeHtml(dateStr)}</div>
+                                        <div class="quote-date">${FlorraAPI.escapeHtml(eq.phone)} • ${FlorraAPI.escapeHtml(dateStr)}</div>
                                     </div>
                                     <div class="status-badge ${badgeCls}"><i class="fa-solid ${badgeIcon}"></i> ${badgeLabel}</div>
                                 </div>
