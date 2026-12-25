@@ -53,7 +53,7 @@ jobs:
         with:
           name: web-e2e-report
           path: |
-            test-artifacts/web/
+            tests/test-artifacts/web/
             web-server.log
 
   security-scan:
@@ -81,7 +81,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: security-scan-report
-          path: test-artifacts/security/
+          path: tests/test-artifacts/security/
 
   load-test:
     name: Load Test (Autocannon)
@@ -127,7 +127,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: load-test-report
-          path: test-artifacts/load/
+          path: tests/test-artifacts/load/
 
   android-build-and-appium:
     name: Android Build & Appium E2E
@@ -180,7 +180,7 @@ jobs:
         with:
           name: android-appium-report
           path: |
-            test-artifacts/android/
+            tests/test-artifacts/android/
             appium.log
 
   master-test-report:
@@ -202,28 +202,28 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: web-e2e-report
-          path: test-artifacts/web
+          path: tests/test-artifacts/web
 
       - name: Download Security report
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: security-scan-report
-          path: test-artifacts/security
+          path: tests/test-artifacts/security
 
       - name: Download Load test report
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: load-test-report
-          path: test-artifacts/load
+          path: tests/test-artifacts/load
 
       - name: Download Android Appium report
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: android-appium-report
-          path: test-artifacts/android
+          path: tests/test-artifacts/android
 
       - name: Generate Master Test Report & Step Summary
         run: node tests/generate-master-report.js
@@ -233,4 +233,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: master-test-report
-          path: test-artifacts/master/
+          path: tests/test-artifacts/master/
