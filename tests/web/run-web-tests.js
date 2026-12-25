@@ -71,10 +71,14 @@ async function runFunctionalChecks(driver, record) {
   record('Functional: Theme toggle activates dark mode', afterTheme === 'dark', `data-theme=${afterTheme}`);
   await themeBtn.click();
 
-  // 3. Login page has Google/Apple removed as requested
+  // 3. Login & Register pages have Google/Apple removed as requested
   await driver.get(`${WEB_URL}/login.html`);
   const socialBtns = await driver.findElements(By.css('.btn-social'));
   record('Functional: Login page has no Google/Apple social buttons', socialBtns.length === 0, `found ${socialBtns.length}`);
+
+  await driver.get(`${WEB_URL}/register.html`);
+  const regSocialBtns = await driver.findElements(By.css('.btn-social'));
+  record('Functional: Register page has no Google/Apple social buttons', regSocialBtns.length === 0, `found ${regSocialBtns.length}`);
 
   // 4. Footer links exist on Home
   await driver.get(`${WEB_URL}/index.html`);
