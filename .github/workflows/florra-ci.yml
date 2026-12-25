@@ -86,9 +86,9 @@ jobs:
         working-directory: tests
         run: npm install
 
-      - name: Start web server (florra/web)
+      - name: Start multi-threaded web server (florra/web)
         run: |
-          nohup python -m http.server 3000 --directory web > load-server.log 2>&1 &
+          nohup python -c "import functools, http.server; handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory='web'); server = http.server.ThreadingHTTPServer(('127.0.0.1', 3000), handler); server.serve_forever()" > load-server.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:3000/index.html > /dev/null; then break; fi
             sleep 1

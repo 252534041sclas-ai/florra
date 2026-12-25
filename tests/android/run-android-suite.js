@@ -132,11 +132,13 @@ function runContractChecks() {
     if (reporter.count() >= TARGET) break;
     const rel = path.relative(JAVA_DIR, jf).replace(/\\/g, '/');
     const code = fs.readFileSync(jf, 'utf8');
+    // Strip comments so Javadoc references do not trigger false positives
+    const codeNoComments = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     reporter.record(code.includes('package com.example.florra_a'), 'Java Contract', `${rel}: valid package declaration`);
     if (reporter.count() >= TARGET) break;
-    reporter.record(!code.includes('android.app.ProgressDialog'), 'Code Quality', `${rel}: no deprecated ProgressDialog`);
+    reporter.record(!codeNoComments.includes('android.app.ProgressDialog'), 'Code Quality', `${rel}: no deprecated ProgressDialog`);
     if (reporter.count() >= TARGET) break;
-    reporter.record(!code.includes('com.squareup.picasso'), 'Code Quality', `${rel}: no Picasso import`);
+    reporter.record(!codeNoComments.includes('com.squareup.picasso'), 'Code Quality', `${rel}: no Picasso import`);
     if (reporter.count() >= TARGET) break;
     const openB = (code.match(/\{/g) || []).length;
     const closeB = (code.match(/\}/g) || []).length;

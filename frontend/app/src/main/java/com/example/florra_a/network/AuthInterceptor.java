@@ -25,11 +25,10 @@ public class AuthInterceptor implements Interceptor {
         Request.Builder requestBuilder = chain.request().newBuilder();
 
         if (token != null && !token.isEmpty()) {
-            android.util.Log.d("AuthInterceptor", "Attaching Token: " + token);
-            // Change from "Bearer " to "Token " to match the backend expectation
+            // Attach Authorization header without logging the raw credential
             requestBuilder.header("Authorization", "Token " + token);
         } else {
-            android.util.Log.e("AuthInterceptor", "Token is EMPTY!");
+            android.util.Log.w("AuthInterceptor", "No auth token available for request");
         }
 
         return chain.proceed(requestBuilder.build());

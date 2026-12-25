@@ -15,7 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import android.content.SharedPreferences;
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 import com.example.florra_a.models.ChangePasswordRequest;
 import com.example.florra_a.network.RetrofitClient;
 import com.example.florra_a.network.ApiService;
@@ -262,7 +262,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         }
 
         // Call API
-        ProgressDialog progressDialog = new ProgressDialog(this);
+        LoadingDialog progressDialog = new LoadingDialog(this);
         progressDialog.setMessage("Updating password...");
         progressDialog.setCancelable(false);
         progressDialog.show();

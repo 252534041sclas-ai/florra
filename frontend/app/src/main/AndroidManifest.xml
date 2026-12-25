@@ -41,7 +41,7 @@
 
     <application
         android:name=".FlorraApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@drawable/a"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
