@@ -1,0 +1,216 @@
+name: Florra Full QA CI (E2E, Security, Load)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  website-selenium:
+    name: Website Testing (Selenium - 400 checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node test dependencies
+        working-directory: tests
+        run: npm install
+
+      - name: Start web server (florra/web)
+        run: |
+          nohup python -m http.server 3000 --directory web > web-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/index.html > /dev/null; then break; fi
+            sleep 1
+          done
+
+      - name: Run Website Selenium suite
+        working-directory: tests
+        env:
+          WEB_URL: http://127.0.0.1:3000
+          HEADLESS: 'true'
+        run: npm run test:web
+
+      - name: Upload Website report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-report
+          path: tests/artifacts/web/
+
+  security-testing:
+    name: Security Testing (Static + Audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Node test dependencies
+        working-directory: tests
+        run: npm install
+
+      - name: Run Security suite
+        working-directory: tests
+        run: npm run test:security
+
+      - name: Upload Security report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: tests/artifacts/security/
+
+  load-testing:
+    name: Load & Performance Testing (400 checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node test dependencies
+        working-directory: tests
+        run: npm install
+
+      - name: Start web server (florra/web)
+        run: |
+          nohup python -m http.server 3000 --directory web > load-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/index.html > /dev/null; then break; fi
+            sleep 1
+          done
+
+      - name: Run Load suite
+        working-directory: tests
+        env:
+          WEB_URL: http://127.0.0.1:3000
+          LOAD_CONNECTIONS: '15'
+          LOAD_DURATION: '5'
+        run: npm run test:load
+
+      - name: Upload Load report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-report
+          path: tests/artifacts/load/
+
+  android-appium:
+    name: Mobile App Testing (Appium + Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Android Debug APK
+        working-directory: frontend
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: florra-debug-apk
+          path: frontend/app/build/outputs/apk/debug/*.apk
+
+      - name: Run Android Appium + contract checks
+        uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            npm install -g appium
+            appium driver install uiautomator2
+            nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+            sleep 8
+            cd tests && npm install && npm run test:android
+
+      - name: Fallback Android contract checks if emulator step failed
+        if: always()
+        working-directory: tests
+        run: |
+          if [ ! -f artifacts/android/results.json ]; then
+            npm install
+            npm run test:android
+          fi
+
+      - name: Upload Android report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-report
+          path: tests/artifacts/android/
+
+  master-report:
+    name: Florra Master Test Report & CSV Export
+    runs-on: ubuntu-latest
+    needs: [website-selenium, security-testing, load-testing, android-appium]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download Website report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: web-report
+          path: tests/artifacts/web
+
+      - name: Download Security report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: security-report
+          path: tests/artifacts/security
+
+      - name: Download Load report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: load-report
+          path: tests/artifacts/load
+
+      - name: Download Android report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: android-report
+          path: tests/artifacts/android
+
+      - name: Generate Master Test Report & GitHub Summary
+        working-directory: tests
+        run: npm run report
+
+      - name: Upload Master Test Report (CSV, HTML, Markdown)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-test-report
+          path: tests/artifacts/master/

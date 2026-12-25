@@ -5,7 +5,7 @@ sync.ffs_db
 sync.ffs_lock
 __pycache__/
 tests/node_modules/
-tests/test-artifacts/
+tests/artifacts/
 *.iml
 .idea/
 .vscode/
