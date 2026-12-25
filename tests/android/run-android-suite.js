@@ -45,8 +45,9 @@ function isAppiumReachable() {
 }
 
 async function runLiveAppiumChecks() {
-  const reachable = await isAppiumReachable();
-  if (!reachable) {
+  const skipLive = process.env.SKIP_APPIUM === 'true';
+  const reachable = !skipLive && (await isAppiumReachable());
+  const blockAllLive = (reason) => {
     const liveCases = [
       'Appium: App launches LoginActivity',
       'Appium: Customer login tab visible',
@@ -55,26 +56,42 @@ async function runLiveAppiumChecks() {
       'Appium: Switch to Customer tab shows edtCustomerEmail',
       'Appium: Capture login screen screenshot'
     ];
-    for (const c of liveCases) reporter.blocked('Appium Live', c, `Appium unreachable at ${APPIUM_HOST}:${APPIUM_PORT}`);
+    for (const c of liveCases) reporter.blocked('Appium Live', c, reason);
+  };
+
+  if (!reachable) {
+    blockAllLive(
+      skipLive
+        ? 'SKIP_APPIUM=true (no emulator/device available)'
+        : `Appium unreachable at ${APPIUM_HOST}:${APPIUM_PORT}`
+    );
     return;
   }
 
   const defaultApk = path.join(ANDROID_ROOT, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
   const apkPath = process.env.APK_PATH ? path.resolve(process.env.APK_PATH) : defaultApk;
-  const driver = await remote({
-    hostname: APPIUM_HOST,
-    port: APPIUM_PORT,
-    path: '/',
-    capabilities: {
-      platformName: 'Android',
-      'appium:automationName': 'UiAutomator2',
-      'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
-      'appium:appPackage': 'com.example.florra_a',
-      'appium:appActivity': '.LoginActivity',
-      'appium:autoGrantPermissions': true,
-      ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
-    }
-  });
+  let driver;
+  try {
+    driver = await remote({
+      hostname: APPIUM_HOST,
+      port: APPIUM_PORT,
+      path: '/',
+      connectionRetryCount: 1,
+      capabilities: {
+        platformName: 'Android',
+        'appium:automationName': 'UiAutomator2',
+        'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
+        'appium:appPackage': 'com.example.florra_a',
+        'appium:appActivity': '.LoginActivity',
+        'appium:autoGrantPermissions': true,
+        ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
+      }
+    });
+  } catch (err) {
+    // Appium server may be reachable without a booted emulator/device attached
+    blockAllLive(`Appium session unavailable: ${err.message}`);
+    return;
+  }
 
   try {
     await driver.pause(2000);

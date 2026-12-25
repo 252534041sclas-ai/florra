@@ -22,7 +22,9 @@ jobs:
 
       - name: Install Node test dependencies
         working-directory: tests
-        run: npm install
+        run: |
+          npm install
+          npm audit fix || true
 
       - name: Start web server (florra/web)
         run: |
@@ -57,7 +59,9 @@ jobs:
 
       - name: Install Node test dependencies
         working-directory: tests
-        run: npm install
+        run: |
+          npm install
+          npm audit fix || true
 
       - name: Run Security suite
         working-directory: tests
@@ -84,7 +88,9 @@ jobs:
 
       - name: Install Node test dependencies
         working-directory: tests
-        run: npm install
+        run: |
+          npm install
+          npm audit fix || true
 
       - name: Start fast Node.js static server (florra/web)
         run: |
@@ -162,7 +168,10 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 2048
           script: |
+            adb devices
             nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+            APPIUM_PID=$!
+            trap "kill $APPIUM_PID 2>/dev/null || true" EXIT
             for i in $(seq 1 20); do
               if curl -sf http://127.0.0.1:4723/status > /dev/null; then break; fi
               sleep 1
@@ -172,6 +181,8 @@ jobs:
       - name: Fallback Android contract checks if emulator step failed
         if: always()
         working-directory: tests
+        env:
+          SKIP_APPIUM: 'true'
         run: |
           if [ ! -f artifacts/android/results.json ]; then
             npm install
