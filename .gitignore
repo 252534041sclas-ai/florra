@@ -1,5 +1,7 @@
 # General
 .DS_Store
+.env
+backend/**/.env
 desktop.ini
 sync.ffs_db
 sync.ffs_lock
