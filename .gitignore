@@ -1,5 +1,11 @@
 # General
 .DS_Store
+desktop.ini
+sync.ffs_db
+sync.ffs_lock
+__pycache__/
+tests/node_modules/
+tests/test-artifacts/
 *.iml
 .idea/
 .vscode/
