@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -67,7 +67,7 @@
                         </div>
                         <div class="quote-card-info">
                             <h4>Carrara White Marble</h4>
-                            <p>600x1200mm • Glossy</p>
+                            <p>600x1200mm â€¢ Glossy</p>
                         </div>
                     </div>
                 </a>
@@ -89,7 +89,7 @@
                         </div>
                         <div class="quote-card-info">
                             <h4>Onyx Gold Verve</h4>
-                            <p>800x1600mm • Matte</p>
+                            <p>800x1600mm â€¢ Matte</p>
                         </div>
                     </div>
                 </a>
@@ -111,7 +111,7 @@
                         </div>
                         <div class="quote-card-info">
                             <h4>Charcoal Rustic Slate</h4>
-                            <p>600x600mm • Textured</p>
+                            <p>600x600mm â€¢ Textured</p>
                         </div>
                     </div>
                 </a>
@@ -135,6 +135,7 @@
     </footer>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -191,8 +192,8 @@
                     const dateStr = eq.created_at ? new Date(eq.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
                     const imgSrc = eq.product_image || parsed.image || '';
                     const imgHtml = imgSrc
-                        ? `<div class="quote-card-img" style="background-image:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(imgSrc))}');background-size:cover;background-position:center;"></div>`
-                        : `<div class="quote-card-img quote-img-placeholder"><i class="fa-regular fa-image"></i></div>`;
+                        ? `<div class="quote-card-img" style="background-image:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(imgSrc))}');background-size:cover;background-position:center;border-radius:14px;overflow:hidden;border:1px solid var(--border-color);"></div>`
+                        : `<div class="quote-card-img quote-img-placeholder" style="border-radius:14px;"><i class="fa-regular fa-image"></i></div>`;
 
                     return `
                         <a href="quotation-detail.html?id=${eq.id}" class="quotation-card">

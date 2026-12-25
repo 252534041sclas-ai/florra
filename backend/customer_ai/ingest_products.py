@@ -103,11 +103,15 @@ dimension = vectors_np.shape[1]
 index = faiss.IndexFlatIP(dimension) # Inner Product (Cosine after norm)
 index.add(vectors_np)
 
-# Save
+# Save atomically so live readers never see a partially written index
 os.makedirs("vectorstore", exist_ok=True)
-faiss.write_index(index, INDEX_FILE)
-with open(META_FILE, "wb") as f:
+tmp_index_file = INDEX_FILE + ".tmp"
+tmp_meta_file = META_FILE + ".tmp"
+faiss.write_index(index, tmp_index_file)
+with open(tmp_meta_file, "wb") as f:
     pickle.dump(metadata, f)
+os.replace(tmp_index_file, INDEX_FILE)
+os.replace(tmp_meta_file, META_FILE)
 
 print("Ingestion Complete!")
 print(f"Index saved to {INDEX_FILE}")

@@ -16,6 +16,7 @@ public class SharedPrefManager {
     private static final String KEY_CAN_ACCESS_BILLING = "can_access_billing";
     private static final String KEY_CAN_ACCESS_REPORTS = "can_access_reports";
     private static final String KEY_CAN_ACCESS_PREDICTIONS = "can_access_predictions";
+    private static final String KEY_SERVER_URL = "server_base_url";
 
     private static SharedPrefManager instance;
     private final SharedPreferences sharedPreferences;
@@ -106,7 +107,24 @@ public class SharedPrefManager {
         sharedPreferences.edit().putString(KEY_PROFILE_IMAGE, url).apply();
     }
 
+    public String getServerUrl() {
+        return sharedPreferences.getString(KEY_SERVER_URL, null);
+    }
+
+    public void setServerUrl(String url) {
+        sharedPreferences.edit().putString(KEY_SERVER_URL, url).apply();
+    }
+
+    public void clearServerUrl() {
+        sharedPreferences.edit().remove(KEY_SERVER_URL).apply();
+    }
+
     public void logout() {
-        sharedPreferences.edit().clear().commit();
+        String savedServerUrl = getServerUrl();
+        SharedPreferences.Editor editor = sharedPreferences.edit().clear();
+        if (savedServerUrl != null && !savedServerUrl.isEmpty()) {
+            editor.putString(KEY_SERVER_URL, savedServerUrl);
+        }
+        editor.commit();
     }
 }

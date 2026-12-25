@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -67,7 +67,7 @@
                         <button class="btn btn-sm badge-outline" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
                         <img src="assets/marble.png" class="compare-img" alt="Carrara White Marble">
                         <h3 class="compare-product-title">Carrara White Marble</h3>
-                        <p class="compare-product-price">₹4.25 / sq.ft</p>
+                        <p class="compare-product-price">â‚¹4.25 / sq.ft</p>
                     </div>
                     <div class="compare-cell"><span class="d-mobile-label">Material</span>Porcelain</div>
                     <div class="compare-cell"><span class="d-mobile-label">Finish</span>Polished High-Gloss</div>
@@ -86,7 +86,7 @@
                         <button class="btn btn-sm badge-outline" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
                         <img src="assets/bathroom.png" class="compare-img" alt="Nero Marquina">
                         <h3 class="compare-product-title">Nero Marquina</h3>
-                        <p class="compare-product-price">₹5.50 / sq.ft</p>
+                        <p class="compare-product-price">â‚¹5.50 / sq.ft</p>
                     </div>
                     <div class="compare-cell"><span class="d-mobile-label">Material</span>Ceramic</div>
                     <div class="compare-cell"><span class="d-mobile-label">Finish</span>Matte Texture</div>
@@ -103,6 +103,7 @@
         </div>
     </main>
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -145,13 +146,13 @@
                                 <button class="btn btn-sm badge-outline remove-compare-btn" data-index="${idx}" style="position: absolute; right: 1rem; top: 1rem; border: none; width: 32px; height: 32px; border-radius: 50%; padding: 0;"><i class="fa-solid fa-xmark"></i></button>
                                 <img src="${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}" class="compare-img" alt="${FlorraAPI.escapeHtml(p.tile_name)}">
                                 <h3 class="compare-product-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
-                                <p class="compare-product-price">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</p>
+                                <p class="compare-product-price">â‚¹${FlorraAPI.escapeHtml(p.price)} / sq.ft</p>
                             </div>
                             <div class="compare-cell"><span class="d-mobile-label">Brand</span>${FlorraAPI.escapeHtml(p.brand_name || p.category || 'Premium')}</div>
                             <div class="compare-cell"><span class="d-mobile-label">Finish</span>${FlorraAPI.escapeHtml(p.finish || 'Standard')}</div>
                             <div class="compare-cell"><span class="d-mobile-label">Dimensions</span>${FlorraAPI.escapeHtml(p.size || '600x1200mm')}</div>
                             <div class="compare-cell"><span class="d-mobile-label">Thickness</span>${FlorraAPI.escapeHtml(p.thickness || '9mm')}</div>
-                            <div class="compare-cell"><span class="d-mobile-label">Coverage</span>${FlorraAPI.escapeHtml(p.coverage || '1.44m²/box')}</div>
+                            <div class="compare-cell"><span class="d-mobile-label">Coverage</span>${FlorraAPI.escapeHtml(p.coverage || '1.44mÂ²/box')}</div>
                             <div class="compare-cell"><span class="d-mobile-label">Status</span><span class="pro-badge ${inStock ? 'badge-stock' : 'badge-outline'}">${inStock ? 'IN STOCK' : 'ON ORDER'}</span></div>
                             <div class="compare-cell" style="justify-content: center; border-bottom: none;">
                                 <a href="request-quotation.html?id=${p.id}" class="btn btn-primary" style="width: 100%; text-align: center; border-radius: var(--radius-md);">Get Quote</a>

@@ -263,7 +263,7 @@ public class QuotationDetailsActivity extends AppCompatActivity {
         String total       = getTv(R.id.tvTotalEstimate);
         String note        = getTv(R.id.tvNote);
 
-        android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
+        com.example.florra_a.utils.LoadingDialog progress = new com.example.florra_a.utils.LoadingDialog(this);
         progress.setMessage("Generating PDF...");
         progress.setCancelable(false);
         progress.show();

@@ -17,8 +17,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import com.squareup.picasso.Picasso;
-import com.squareup.picasso.Transformation;
+import com.bumptech.glide.Glide;
 import com.example.florra_a.utils.SharedPrefManager;
 import android.net.Uri;
 import androidx.activity.result.ActivityResultLauncher;
@@ -35,7 +34,7 @@ import com.example.florra_a.network.RetrofitClient;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 
 public class AdminAccountActivity extends AppCompatActivity {
 
@@ -203,12 +202,12 @@ public class AdminAccountActivity extends AppCompatActivity {
                     }
                 }
 
-                // Load image with Picasso
-                Picasso.get()
+                // Load image with Glide
+                Glide.with(this)
                         .load(profileImageUrl)
                         .placeholder(R.drawable.ic_profile_placeholder)
                         .error(R.drawable.ic_profile_placeholder)
-                        .transform(new CircleTransform())
+                        .circleCrop()
                         .into(ivProfile);
             } else {
                 // Generate letter avatar locally — no internet needed
@@ -247,46 +246,6 @@ public class AdminAccountActivity extends AppCompatActivity {
             }
         } catch (Exception e) {
             Toast.makeText(this, "Error loading profile image", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    // Circle transformation class for Picasso
-    public class CircleTransform implements Transformation {
-        @Override
-        public Bitmap transform(Bitmap source) {
-            try {
-                int size = Math.min(source.getWidth(), source.getHeight());
-
-                int x = (source.getWidth() - size) / 2;
-                int y = (source.getHeight() - size) / 2;
-
-                Bitmap squaredBitmap = Bitmap.createBitmap(source, x, y, size, size);
-                if (squaredBitmap != source) {
-                    source.recycle();
-                }
-
-                Bitmap bitmap = Bitmap.createBitmap(size, size, source.getConfig());
-
-                Canvas canvas = new Canvas(bitmap);
-                Paint paint = new Paint();
-                BitmapShader shader = new BitmapShader(squaredBitmap,
-                        BitmapShader.TileMode.CLAMP, BitmapShader.TileMode.CLAMP);
-                paint.setShader(shader);
-                paint.setAntiAlias(true);
-
-                float r = size / 2f;
-                canvas.drawCircle(r, r, r, paint);
-
-                squaredBitmap.recycle();
-                return bitmap;
-            } catch (Exception e) {
-                return source;
-            }
-        }
-
-        @Override
-        public String key() {
-            return "circle";
         }
     }
 
@@ -443,7 +402,7 @@ public class AdminAccountActivity extends AppCompatActivity {
     }
 
     private void uploadProfileImage(Uri imageUri) {
-        final ProgressDialog progressDialog = new ProgressDialog(this);
+        final LoadingDialog progressDialog = new LoadingDialog(this);
         progressDialog.setMessage("Uploading image...");
         progressDialog.setCancelable(false);
         progressDialog.show();

@@ -483,13 +483,14 @@
             String profileImageUrl = prefManager.getProfileImage();
 
             if (profileImageUrl != null && !profileImageUrl.isEmpty()) {
-                // Has a real profile image — load with Picasso
+                // Has a real profile image — load with Glide
                 String fullUrl = profileImageUrl.startsWith("http") ? profileImageUrl
                         : com.example.florra_a.network.RetrofitClient.BASE_URL + profileImageUrl;
-                com.squareup.picasso.Picasso.get()
+                com.bumptech.glide.Glide.with(this)
                         .load(fullUrl)
                         .placeholder(R.drawable.ic_profile_placeholder)
                         .error(R.drawable.ic_profile_placeholder)
+                        .circleCrop()
                         .into(ivDashboardProfile);
             } else {
                 // No profile image — draw letter avatar locally

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -143,8 +143,8 @@
                         <span>Tile Name</span>
                         <span>Size</span>
                         <span>Qty</span>
-                        <span>Rate (₹)</span>
-                        <span>Amount (₹)</span>
+                        <span>Rate (â‚¹)</span>
+                        <span>Amount (â‚¹)</span>
                         <span style="width:36px;"></span>
                     </div>
                     <div id="bill-items-container" style="display:grid;gap:0.75rem;"></div>
@@ -156,11 +156,11 @@
                         <input type="number" step="0.01" id="gst_percentage" class="form-control" value="18">
                     </div>
                     <div>
-                        <label class="form-label">Discount (₹)</label>
+                        <label class="form-label">Discount (â‚¹)</label>
                         <input type="number" step="0.01" id="discount" class="form-control" value="0">
                     </div>
                     <div>
-                        <label class="form-label">Loading Charges (₹)</label>
+                        <label class="form-label">Loading Charges (â‚¹)</label>
                         <input type="number" step="0.01" id="loading" class="form-control" value="0">
                     </div>
                     <div>
@@ -173,9 +173,9 @@
                 </div>
 
                 <div style="background:var(--bg-alt);padding:1.2rem;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-weight:600;">
-                    <span>Subtotal: ₹<span id="disp-subtotal">0.00</span></span>
-                    <span>GST: ₹<span id="disp-gst">0.00</span></span>
-                    <span style="font-size:1.2rem;">Grand Total: ₹<span id="disp-total">0.00</span></span>
+                    <span>Subtotal: â‚¹<span id="disp-subtotal">0.00</span></span>
+                    <span>GST: â‚¹<span id="disp-gst">0.00</span></span>
+                    <span style="font-size:1.2rem;">Grand Total: â‚¹<span id="disp-total">0.00</span></span>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="padding: 1rem;">Save &amp; Generate Bill</button>
@@ -184,6 +184,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -283,15 +284,15 @@
                         const cat = FlorraAPI.escapeHtml(p.category || '');
                         const stock = getProductStock(p);
                         const rate = getProductRate(p);
-                        const stockTxt = stock !== '' ? ` • Stock: ${FlorraAPI.escapeHtml(String(stock))}` : '';
+                        const stockTxt = stock !== '' ? ` â€¢ Stock: ${FlorraAPI.escapeHtml(String(stock))}` : '';
                         return `
                             <div class="bi-suggest-item" data-idx="${idx}">
                                 <img class="bi-suggest-thumb" src="${FlorraAPI.escapeHtml(imgUrl)}" alt="${title}" onerror="this.src='assets/marble.png'">
                                 <div class="bi-suggest-meta">
                                     <div class="bi-suggest-title">${title}</div>
-                                    <div class="bi-suggest-sub">${size}${cat ? ' • ' + cat : ''}${stockTxt}</div>
+                                    <div class="bi-suggest-sub">${size}${cat ? ' â€¢ ' + cat : ''}${stockTxt}</div>
                                 </div>
-                                <div class="bi-suggest-price">₹${rate.toFixed(2)}</div>
+                                <div class="bi-suggest-price">â‚¹${rate.toFixed(2)}</div>
                             </div>
                         `;
                     }).join('');

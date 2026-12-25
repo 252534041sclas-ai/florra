@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -267,7 +267,7 @@
                 <div class="chat-messages-container" id="chat-messages">
                     <!-- Initial Greeting -->
                     <div class="chat-message msg-bot">
-                        Hello! 👋 I'm your architectural assistant. Looking for specific marble textures, want to compare porcelain vs ceramic, or need a quick quotation estimate? I'm here to help.
+                        Hello! ðŸ‘‹ I'm your architectural assistant. Looking for specific marble textures, want to compare porcelain vs ceramic, or need a quick quotation estimate? I'm here to help.
                     </div>
 
                     <div class="chat-message msg-user">
@@ -277,7 +277,7 @@
                     <div class="chat-message msg-bot">
                         Excellent choice! For a living room, high-gloss marble adds a wonderful expansive feel. 
                         <br><br>
-                        For 400 sq.ft, I'd highly recommend the <strong>Carrara White Marble (600x1200mm)</strong>. We currently have it in stock at ₹4.25 / sq.ft. Would you like me to generate a formal quotation or show you similar alternatives?
+                        For 400 sq.ft, I'd highly recommend the <strong>Carrara White Marble (600x1200mm)</strong>. We currently have it in stock at â‚¹4.25 / sq.ft. Would you like me to generate a formal quotation or show you similar alternatives?
                     </div>
                     
                     <div class="typing-indicator" id="typing-indicator">
@@ -351,6 +351,7 @@
     </footer>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         function formatBotReply(text) {
@@ -375,7 +376,7 @@
                             <div style="height:95px;background:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(p.image))}') center/cover;"></div>
                             <div style="padding:8px 10px;">
                                 <div style="font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${FlorraAPI.escapeHtml(p.tile_name)}</div>
-                                <div style="font-size:0.78rem;color:var(--text-secondary);">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</div>
+                                <div style="font-size:0.78rem;color:var(--text-secondary);">â‚¹${FlorraAPI.escapeHtml(p.price)} / sq.ft</div>
                             </div>
                         </a>
                     `).join('') +

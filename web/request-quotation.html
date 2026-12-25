@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -90,7 +90,7 @@
                             <div style="padding-top: 1.5rem; border-top: 1px dashed var(--border-color); width: 100%;">
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
                                     <span style="color: var(--text-secondary);">Base Price</span>
-                                    <span style="font-weight: 600;">₹4.25 / sq.ft</span>
+                                    <span style="font-weight: 600;">â‚¹4.25 / sq.ft</span>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                                     <span style="color: var(--text-secondary);">Est. Processing</span>
@@ -175,6 +175,7 @@
         </div>
     </main>
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.querySelectorAll('.toggle-btn').forEach(btn => {
@@ -237,7 +238,7 @@
                     }
                     if (titleEl) titleEl.textContent = selectedProduct.tile_name || 'Tile';
                     if (skuEl) skuEl.innerHTML = `<i class="fa-solid fa-swatchbook"></i> SKU: ${FlorraAPI.escapeHtml(selectedProduct.tile_no || 'FL-' + selectedProduct.id)}`;
-                    if (priceValEl) priceValEl.textContent = `₹${selectedProduct.price} / sq.ft`;
+                    if (priceValEl) priceValEl.textContent = `â‚¹${selectedProduct.price} / sq.ft`;
                 }
                 if (roomInput && !roomInput.value && selectedProduct.category) {
                     roomInput.value = selectedProduct.category;
@@ -269,7 +270,7 @@
                 const pName = selectedProduct ? selectedProduct.tile_name : 'General Tile Enquiry';
                 const pCat = selectedProduct ? (selectedProduct.category || '') : '';
                 const pImg = selectedProduct ? (selectedProduct.image || '') : '';
-                const pDetails = selectedProduct ? `${selectedProduct.size || ''} • ${selectedProduct.finish || ''}`.trim() : '';
+                const pDetails = selectedProduct ? `${selectedProduct.size || ''} â€¢ ${selectedProduct.finish || ''}`.trim() : '';
 
                 const lines = [
                     'New Quotation Request',

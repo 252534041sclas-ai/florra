@@ -35,7 +35,7 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 import android.widget.Toast;
 import android.util.Log;
 
@@ -172,7 +172,7 @@ public class PreviewBillActivity extends AppCompatActivity {
         Log.d("PreviewBill", "Items count: " + (billItems != null ? billItems.size() : 0));
         Log.d("PreviewBill", "Total: " + grandTotalVal);
 
-        final ProgressDialog progressDialog = new ProgressDialog(this);
+        final LoadingDialog progressDialog = new LoadingDialog(this);
         progressDialog.setMessage("Saving Bill...");
         progressDialog.setCancelable(false);
         progressDialog.show();

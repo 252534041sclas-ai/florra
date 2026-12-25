@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,6 +9,53 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            html, body {
+                background: #fff !important;
+                color: #000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+            }
+            .navbar, .florra-back-btn, main > .container, #bill-modal button, #mark-paid-btn {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #bill-modal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                inset: auto !important;
+            }
+            #bill-modal > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+            #bill-modal-body tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            #bill-modal-body h2 {
+                margin: 0 0 0.5rem 0 !important;
+            }
+            #bill-modal-body p {
+                color: #333 !important;
+            }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
@@ -59,6 +106,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -92,7 +140,7 @@
                             <div class="quote-card-body">
                                 <div class="quote-card-info">
                                     <h4>${FlorraAPI.escapeHtml(b.customer_name)}</h4>
-                                    <p>${FlorraAPI.escapeHtml(b.customer_phone)} • Total: <strong>₹${FlorraAPI.escapeHtml(b.grand_total)}</strong></p>
+                                    <p>${FlorraAPI.escapeHtml(b.customer_phone)} â€¢ Total: <strong>â‚¹${FlorraAPI.escapeHtml(b.grand_total)}</strong></p>
                                 </div>
                             </div>
                         </div>
@@ -110,23 +158,23 @@
                         <tr>
                             <td style="padding:6px 0;">${FlorraAPI.escapeHtml(it.item_name)} (${FlorraAPI.escapeHtml(it.size)})</td>
                             <td style="text-align:right;">${it.quantity}</td>
-                            <td style="text-align:right;">₹${it.rate}</td>
-                            <td style="text-align:right;font-weight:600;">₹${it.amount}</td>
+                            <td style="text-align:right;">â‚¹${it.rate}</td>
+                            <td style="text-align:right;font-weight:600;">â‚¹${it.amount}</td>
                         </tr>
                     `).join('');
 
                     document.getElementById('bill-modal-body').innerHTML = `
                         <h2>Invoice ${FlorraAPI.escapeHtml(b.bill_no)}</h2>
-                        <p style="color:var(--text-secondary);margin-bottom:1rem;">${FlorraAPI.escapeHtml(b.customer_name)} • ${FlorraAPI.escapeHtml(b.customer_phone)}<br>${FlorraAPI.escapeHtml(b.customer_address)}</p>
+                        <p style="color:var(--text-secondary);margin-bottom:1rem;">${FlorraAPI.escapeHtml(b.customer_name)} â€¢ ${FlorraAPI.escapeHtml(b.customer_phone)}<br>${FlorraAPI.escapeHtml(b.customer_address)}</p>
                         <table style="width:100%;border-collapse:collapse;margin-bottom:1rem;">
                             <thead><tr style="border-bottom:1px solid var(--border-color);"><th style="text-align:left;">Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amt</th></tr></thead>
                             <tbody>${itemsHtml}</tbody>
                         </table>
                         <div style="border-top:1px solid var(--border-color);padding-top:0.8rem;display:grid;gap:4px;text-align:right;">
-                            <div>Subtotal: ₹${b.subtotal}</div>
-                            <div>GST (${b.gst_percentage}%): ₹${b.gst_amount}</div>
-                            <div>Discount: -₹${b.discount} | Loading: +₹${b.loading}</div>
-                            <div style="font-size:1.25rem;font-weight:700;">Grand Total: ₹${b.grand_total} (${b.status})</div>
+                            <div>Subtotal: â‚¹${b.subtotal}</div>
+                            <div>GST (${b.gst_percentage}%): â‚¹${b.gst_amount}</div>
+                            <div>Discount: -â‚¹${b.discount} | Loading: +â‚¹${b.loading}</div>
+                            <div style="font-size:1.25rem;font-weight:700;">Grand Total: â‚¹${b.grand_total} (${b.status})</div>
                         </div>
                     `;
                     document.getElementById('bill-modal').style.display = 'flex';

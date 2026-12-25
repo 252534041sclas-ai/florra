@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -33,7 +33,17 @@
                     <h1 style="margin:0 0 0.35rem;">AI Sales Prediction</h1>
                     <p id="p-model-label" style="color:var(--text-secondary);margin:0;">Ensemble forecast powered by weighted regression, EMA damping &amp; weekday seasonality.</p>
                 </div>
-                <div style="display:flex;gap:0.6rem;align-items:center;">
+                <div style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap;">
+                    <div id="mode-toggle" style="display:inline-flex;background:var(--bg-alt);border:1px solid var(--border-color);border-radius:99px;padding:3px;">
+                        <button type="button" id="btn-mode-forecast" style="padding:0.45rem 1.05rem;border:none;border-radius:99px;font-weight:700;font-size:0.82rem;cursor:pointer;background:var(--text-primary);color:var(--bg-base);transition:all 0.2s ease;">Forecast</button>
+                        <button type="button" id="btn-mode-actual" style="padding:0.45rem 1.05rem;border:none;border-radius:99px;font-weight:700;font-size:0.82rem;cursor:pointer;background:transparent;color:var(--text-secondary);transition:all 0.2s ease;">Actual</button>
+                    </div>
+                    <select id="p-actual-range" class="form-control" style="display:none;min-width:150px;">
+                        <option value="this_month">This Month</option>
+                        <option value="last_month">Last Month</option>
+                        <option value="last_3_months">Last 3 Months</option>
+                        <option value="yearly" selected>Yearly</option>
+                    </select>
                     <select id="p-category" class="form-control" style="min-width:165px;">
                         <option value="">All Categories</option>
                         <option value="Floor">Floor</option>
@@ -44,6 +54,7 @@
                         <option value="Bedroom">Bedroom</option>
                         <option value="Parking">Parking</option>
                         <option value="Steps">Steps</option>
+                        <option value="Roof">Roof</option>
                     </select>
                 </div>
             </div>
@@ -51,23 +62,23 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem;">
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Predicted 30-Day Revenue</small>
-                    <h2 id="p-rev" style="color:#16a34a;margin:0.35rem 0 0.15rem;">—</h2>
-                    <small id="p-units" style="color:var(--text-secondary);">— units est.</small>
+                    <h2 id="p-rev" style="color:#16a34a;margin:0.35rem 0 0.15rem;">â€”</h2>
+                    <small id="p-units" style="color:var(--text-secondary);">â€” units est.</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Expected Growth</small>
-                    <h2 id="p-growth" style="margin:0.35rem 0 0.15rem;">—</h2>
+                    <h2 id="p-growth" style="margin:0.35rem 0 0.15rem;">â€”</h2>
                     <small id="p-source" style="color:var(--text-secondary);">vs normalized 30d base</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Model Confidence</small>
-                    <h2 id="p-conf" style="color:#4f46e5;margin:0.35rem 0 0.15rem;">—</h2>
-                    <small id="p-orders" style="color:var(--text-secondary);">— bills analyzed</small>
+                    <h2 id="p-conf" style="color:#4f46e5;margin:0.35rem 0 0.15rem;">â€”</h2>
+                    <small id="p-orders" style="color:var(--text-secondary);">â€” bills analyzed</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:var(--text-secondary);font-weight:600;">Enquiry Demand (30d)</small>
-                    <h2 id="p-enq" style="color:#2563eb;margin:0.35rem 0 0.15rem;">—</h2>
-                    <small id="p-aov" style="color:var(--text-secondary);">Avg order: —</small>
+                    <h2 id="p-enq" style="color:#2563eb;margin:0.35rem 0 0.15rem;">â€”</h2>
+                    <small id="p-aov" style="color:var(--text-secondary);">Avg order: â€”</small>
                 </div>
             </div>
 
@@ -85,13 +96,13 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;">
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-fire"></i> High Demand Tile</small>
-                    <h3 id="p-high-name" style="margin:0.4rem 0 0.15rem;">—</h3>
-                    <small id="p-high-no" style="color:var(--text-secondary);">—</small>
+                    <h3 id="p-high-name" style="margin:0.4rem 0 0.15rem;">â€”</h3>
+                    <small id="p-high-no" style="color:var(--text-secondary);">â€”</small>
                 </div>
                 <div class="account-menu-card" style="padding:1.4rem;">
                     <small style="color:#d97706;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"><i class="fa-solid fa-arrow-trend-down"></i> Slow-Moving Tile</small>
-                    <h3 id="p-low-name" style="margin:0.4rem 0 0.15rem;">—</h3>
-                    <small id="p-low-no" style="color:var(--text-secondary);">—</small>
+                    <h3 id="p-low-name" style="margin:0.4rem 0 0.15rem;">â€”</h3>
+                    <small id="p-low-no" style="color:var(--text-secondary);">â€”</small>
                 </div>
             </div>
 
@@ -104,38 +115,72 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (!FlorraAPI.requireAuth()) return;
             const catEl = document.getElementById('p-category');
-            const fmtINR = (v) => `₹${Math.round(Number(v || 0)).toLocaleString('en-IN')}`;
+            const rangeEl = document.getElementById('p-actual-range');
+            const btnForecast = document.getElementById('btn-mode-forecast');
+            const btnActual = document.getElementById('btn-mode-actual');
+            const fmtINR = (v) => `â‚¹${Math.round(Number(v || 0)).toLocaleString('en-IN')}`;
+            let mode = 'forecast';
+            let cachedData = null;
 
-            async function loadPrediction() {
-                const cat = catEl.value;
-                const url = cat ? `/api/admin/sales-prediction/?category=${encodeURIComponent(cat)}` : '/api/admin/sales-prediction/';
-                try {
-                    const data = await FlorraAPI.apiFetch(url);
+            function syncModeButtons() {
+                const isForecast = mode === 'forecast';
+                btnForecast.style.background = isForecast ? 'var(--text-primary)' : 'transparent';
+                btnForecast.style.color = isForecast ? 'var(--bg-base)' : 'var(--text-secondary)';
+                btnActual.style.background = !isForecast ? 'var(--text-primary)' : 'transparent';
+                btnActual.style.color = !isForecast ? 'var(--bg-base)' : 'var(--text-secondary)';
+                rangeEl.style.display = isForecast ? 'none' : 'block';
+            }
+
+            function renderBars(pts) {
+                const maxVal = Math.max(1, ...pts.map(p => p.val));
+                document.getElementById('p-chart').innerHTML = pts.map(p => {
+                    const h = p.val > 0 ? Math.max(18, Math.round((p.val / maxVal) * 145)) : 10;
+                    const bg = p.future
+                        ? 'linear-gradient(180deg, #4f46e5 0%, #818cf8 100%)'
+                        : 'linear-gradient(180deg, #111827 0%, #4b5563 100%)';
+                    return `
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%;">
+                            <small style="font-weight:700;font-size:0.76rem;white-space:nowrap;">${fmtINR(p.val)}</small>
+                            <div style="width:100%;max-width:56px;height:${h}px;background:${bg};border-radius:10px 10px 4px 4px;transition:height 0.6s cubic-bezier(0.16,1,0.3,1);"></div>
+                            <small style="color:var(--text-secondary);font-weight:600;">${p.label}</small>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderView() {
+                if (!cachedData) return;
+                const data = cachedData;
+
+                if (mode === 'forecast') {
                     const estRev = data.estimated_revenue ?? data.predicted_revenue ?? 0;
                     const growth = Number(data.growth_percentage || 0);
 
                     document.getElementById('p-rev').textContent = fmtINR(estRev);
+                    document.getElementById('p-rev').previousElementSibling.textContent = 'Predicted 30-Day Revenue';
                     document.getElementById('p-units').textContent = `${Number(data.predicted_sales || 0).toLocaleString('en-IN')} units predicted`;
 
                     const growthEl = document.getElementById('p-growth');
+                    growthEl.previousElementSibling.textContent = 'Expected Growth';
                     growthEl.textContent = `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
                     growthEl.style.color = growth >= 0 ? '#16a34a' : '#dc2626';
 
                     const srcMap = {
                         last_30_days: 'vs last 30 days',
                         latest_active_30d: 'from latest active 30d window',
-                        latest_active_90d: 'from latest active 90d window'
+                        latest_active_90d: 'from latest active 90d window',
+                        all_historical_bills: 'from all historical bills'
                     };
                     document.getElementById('p-source').textContent = srcMap[data.data_source] || 'vs normalized 30d base';
 
-                    document.getElementById('p-conf').textContent = `${data.confidence_score ?? '—'}%`;
-                    document.getElementById('p-orders').textContent = `${data.orders_analyzed ?? 0} bills • ${data.active_days ?? 0} active days`;
-
+                    document.getElementById('p-conf').textContent = `${data.confidence_score ?? 'â€”'}%`;
+                    document.getElementById('p-orders').textContent = `${data.orders_analyzed ?? 0} bills â€¢ ${data.active_days ?? 0} active days`;
                     document.getElementById('p-enq').textContent = data.enquiry_count ?? 0;
                     document.getElementById('p-aov').textContent = `Avg order: ${fmtINR(data.avg_order_value)}`;
 
@@ -144,45 +189,105 @@
                     document.getElementById('p-low-name').textContent = data.low_demand_product || 'N/A';
                     document.getElementById('p-low-no').textContent = data.low_demand_tile_no ? `Tile No: ${data.low_demand_tile_no}` : 'Monitor stock turnover';
 
-                    if (data.model_name) {
-                        document.getElementById('p-model-label').textContent = `Powered by ${data.model_name}`;
-                    }
-
                     const chart = data.chart || data.chart_data || {};
-                    const pts = [
-                        { label: 'Period 1', val: Number(chart.week1 || 0), future: false },
-                        { label: 'Period 2', val: Number(chart.week2 || 0), future: false },
-                        { label: 'Period 3', val: Number(chart.week3 || 0), future: false },
+                    const act = data.actual_data || {};
+                    const val6m = (act.yearly && Number(act.yearly.revenue)) || Number(chart.week1 || 0);
+                    const val3m = (act.last_3_months && Number(act.last_3_months.revenue)) || Number(chart.week2 || 0);
+                    const valTm = (act.this_month && Number(act.this_month.revenue)) || Number(chart.week3 || 0);
+                    renderBars([
+                        { label: 'Last 6 Months', val: val6m, future: false },
+                        { label: 'Last 3 Months', val: val3m, future: false },
+                        { label: 'This Month', val: valTm, future: false },
                         { label: 'Next 15d', val: Number(chart.week4 || 0), future: true },
-                        { label: 'Days 16–30', val: Number(chart.week5 || 0), future: true }
-                    ];
-                    const maxVal = Math.max(1, ...pts.map(p => p.val));
-                    document.getElementById('p-chart').innerHTML = pts.map(p => {
-                        const h = p.val > 0 ? Math.max(18, Math.round((p.val / maxVal) * 145)) : 10;
-                        const bg = p.future
-                            ? 'linear-gradient(180deg, #4f46e5 0%, #818cf8 100%)'
-                            : 'linear-gradient(180deg, #111827 0%, #4b5563 100%)';
-                        return `
-                            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%;">
-                                <small style="font-weight:700;font-size:0.76rem;white-space:nowrap;">${fmtINR(p.val)}</small>
-                                <div style="width:100%;max-width:56px;height:${h}px;background:${bg};border-radius:10px 10px 4px 4px;transition:height 0.6s cubic-bezier(0.16,1,0.3,1);"></div>
-                                <small style="color:var(--text-secondary);font-weight:600;">${p.label}</small>
-                            </div>
-                        `;
-                    }).join('');
+                        { label: 'Days 16â€“30', val: Number(chart.week5 || 0), future: true }
+                    ]);
+                } else {
+                    const actualAll = data.actual_data || {};
+                    const key = rangeEl.value || 'yearly';
+                    const r = actualAll[key] || { sales: 0, revenue: 0, high_demand_product: 'N/A', low_demand_product: 'N/A', graph_data: [0,0,0,0,0] };
+                    const rangeLabelMap = {
+                        this_month: 'This Month',
+                        last_month: 'Last Month',
+                        last_3_months: 'Last 3 Months',
+                        yearly: 'This Year'
+                    };
 
-                    document.getElementById('p-rec').textContent = data.stock_suggestion || data.recommendation || 'Sales trend looks steady.';
+                    document.getElementById('p-rev').textContent = fmtINR(r.revenue || 0);
+                    document.getElementById('p-rev').previousElementSibling.textContent = `Actual Revenue (${rangeLabelMap[key]})`;
+                    document.getElementById('p-units').textContent = `${Number(r.sales || 0).toLocaleString('en-IN')} actual units sold`;
 
-                    const trends = data.market_trends || [];
-                    document.getElementById('p-trends').innerHTML = trends.length
-                        ? trends.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0;border-bottom:1px solid var(--border-color);"><strong style="color:var(--text-primary);">${FlorraAPI.escapeHtml(t.name)}</strong><span style="font-weight:600;color:#4f46e5;">${FlorraAPI.escapeHtml(t.value)}</span></div>`).join('')
-                        : `<p style="margin:0;">No category trends available yet for this selection.</p>`;
+                    const growthEl = document.getElementById('p-growth');
+                    growthEl.previousElementSibling.textContent = 'Mode';
+                    growthEl.textContent = 'ACTUAL';
+                    growthEl.style.color = 'var(--text-primary)';
+                    document.getElementById('p-source').textContent = rangeLabelMap[key];
+
+                    document.getElementById('p-conf').textContent = '100%';
+                    document.getElementById('p-orders').textContent = 'Recorded showroom invoices';
+                    document.getElementById('p-enq').textContent = data.enquiry_count ?? 0;
+                    document.getElementById('p-aov').textContent = `Avg order: ${fmtINR(data.avg_order_value)}`;
+
+                    document.getElementById('p-high-name').textContent = r.high_demand_product || 'N/A';
+                    document.getElementById('p-high-no').textContent = r.high_demand_tile_no ? `Tile No: ${r.high_demand_tile_no}` : 'Top seller in period';
+                    document.getElementById('p-low-name').textContent = r.low_demand_product || 'N/A';
+                    document.getElementById('p-low-no').textContent = r.low_demand_tile_no ? `Tile No: ${r.low_demand_tile_no}` : 'Lowest seller in period';
+
+                    const g = Array.isArray(r.graph_data) ? r.graph_data : [0, 0, 0, 0, 0];
+                    const labelSets = {
+                        this_month: ['Days 1â€“5', 'Days 6â€“10', 'Days 11â€“15', 'Days 16â€“20', 'Latest'],
+                        last_month: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Month End'],
+                        last_3_months: ['3 Mo Ago', '2 Mo Ago', 'Last 6 Wks', 'Last 3 Wks', 'This Month'],
+                        yearly: ['Janâ€“Mar', 'Aprâ€“Jun', 'Julâ€“Sep', 'Octâ€“Nov', 'Dec (Now)']
+                    };
+                    const lbls = labelSets[key] || ['P1', 'P2', 'P3', 'P4', 'P5'];
+                    renderBars([
+                        { label: lbls[0], val: Number(g[0] || 0), future: false },
+                        { label: lbls[1], val: Number(g[1] || 0), future: false },
+                        { label: lbls[2], val: Number(g[2] || 0), future: false },
+                        { label: lbls[3], val: Number(g[3] || 0), future: false },
+                        { label: lbls[4], val: Number(g[4] || 0), future: false }
+                    ]);
+                }
+
+                if (data.model_name) {
+                    document.getElementById('p-model-label').textContent = mode === 'forecast'
+                        ? `Powered by ${data.model_name}`
+                        : `Showing verified historical sales data`;
+                }
+
+                const recEl = document.getElementById('p-rec');
+                const recHeading = recEl.previousElementSibling;
+                if (mode === 'forecast') {
+                    if (recHeading) recHeading.textContent = 'Market Trends & AI Recommendations';
+                    recEl.style.display = 'block';
+                    recEl.textContent = data.stock_suggestion || data.recommendation || 'Sales trend looks steady.';
+                } else {
+                    if (recHeading) recHeading.textContent = 'Actual Sales Breakdown';
+                    recEl.style.display = 'none';
+                }
+
+                const trends = data.market_trends || [];
+                document.getElementById('p-trends').innerHTML = trends.length
+                    ? trends.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0;border-bottom:1px solid var(--border-color);"><strong style="color:var(--text-primary);">${FlorraAPI.escapeHtml(t.name)}</strong><span style="font-weight:600;color:#4f46e5;">${FlorraAPI.escapeHtml(t.value)}</span></div>`).join('')
+                    : `<p style="margin:0;">No category trends available yet for this selection.</p>`;
+            }
+
+            async function loadPrediction() {
+                const cat = catEl.value;
+                const url = cat ? `/api/admin/sales-prediction/?category=${encodeURIComponent(cat)}` : '/api/admin/sales-prediction/';
+                try {
+                    cachedData = await FlorraAPI.apiFetch(url);
+                    renderView();
                 } catch (err) {
                     FlorraAPI.showToast(err.message || 'Failed to load predictions', 'error');
                 }
             }
 
+            btnForecast.addEventListener('click', () => { mode = 'forecast'; syncModeButtons(); renderView(); });
+            btnActual.addEventListener('click', () => { mode = 'actual'; syncModeButtons(); renderView(); });
+            rangeEl.addEventListener('change', renderView);
             catEl.addEventListener('change', loadPrediction);
+            syncModeButtons();
             loadPrediction();
         });
     </script>

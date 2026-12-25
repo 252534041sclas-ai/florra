@@ -1,7 +1,7 @@
 package com.example.florra_a;
 
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -34,7 +34,7 @@ public class ManageStaffActivity extends AppCompatActivity {
     
     private StaffAdapter adapter;
     private List<StaffMember> staffList = new ArrayList<>();
-    private ProgressDialog progressDialog;
+    private LoadingDialog progressDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,7 +51,7 @@ public class ManageStaffActivity extends AppCompatActivity {
         setupRecyclerView();
         setupListeners();
         
-        progressDialog = new ProgressDialog(this);
+        progressDialog = new LoadingDialog(this);
         progressDialog.setMessage("Loading staff members...");
         progressDialog.setCancelable(false);
 

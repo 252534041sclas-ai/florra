@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -142,6 +142,7 @@
 
     <!-- Native Device Hook Engine -->
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -168,16 +169,16 @@
                     return `
                         <div class="catalog-item" style="margin:0;text-align:left;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:var(--bg-surface);display:flex;flex-direction:column;">
                             <div onclick="window.location.href='product-detail.html?id=${m.id}'" style="height:150px;background:url('${FlorraAPI.escapeHtml(FlorraAPI.getImageUrl(m.image))}') center/cover;position:relative;cursor:pointer;">
-                                <span style="position:absolute;top:10px;left:10px;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.92);color:${badgeColor};box-shadow:0 2px 8px rgba(0,0,0,0.12);">${FlorraAPI.escapeHtml(m.match_type || 'MATCH')} • ${pct}%</span>
+                                <span style="position:absolute;top:10px;left:10px;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.92);color:${badgeColor};box-shadow:0 2px 8px rgba(0,0,0,0.12);">${FlorraAPI.escapeHtml(m.match_type || 'MATCH')} â€¢ ${pct}%</span>
                             </div>
                             <div style="padding:0.9rem;display:flex;flex-direction:column;gap:0.35rem;flex:1;">
-                                <span style="font-size:0.72rem;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">${FlorraAPI.escapeHtml(m.category || 'Tile')} • ${FlorraAPI.escapeHtml(m.size || '')}</span>
+                                <span style="font-size:0.72rem;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">${FlorraAPI.escapeHtml(m.category || 'Tile')} â€¢ ${FlorraAPI.escapeHtml(m.size || '')}</span>
                                 <h4 style="margin:0;font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${FlorraAPI.escapeHtml(m.tile_name)}</h4>
                                 <div style="height:4px;background:var(--bg-alt);border-radius:99px;overflow:hidden;margin:4px 0;">
                                     <div style="width:${pct}%;height:100%;background:${badgeColor};border-radius:99px;"></div>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:0.4rem;">
-                                    <span style="font-weight:700;font-size:0.95rem;">₹${FlorraAPI.escapeHtml(m.price)} / sq.ft</span>
+                                    <span style="font-weight:700;font-size:0.95rem;">â‚¹${FlorraAPI.escapeHtml(m.price)} / sq.ft</span>
                                     <div style="display:flex;gap:6px;">
                                         <a href="product-detail.html?id=${m.id}" class="btn btn-primary btn-sm" style="padding:0.35rem 0.7rem;font-size:0.76rem;">View</a>
                                         <a href="request-quotation.html?id=${m.id}" class="btn btn-outline btn-sm" style="padding:0.35rem 0.65rem;font-size:0.76rem;">Quote</a>

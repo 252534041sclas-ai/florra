@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,15 +11,32 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            html, body {
+                background: #fff !important;
+                color: #000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
             .navbar, .florra-back-btn, .detail-header .back-btn, .detail-header .action-btn, .print-quote-btn {
                 display: none !important;
             }
             .quotations-wrapper {
-                padding-top: 1rem !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
-            body {
-                background: #fff !important;
-                color: #000 !important;
+            .quote-detail-container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .quote-product-card, .detail-block, .admin-card, .history-card {
+                box-shadow: none !important;
+                border: 1px solid #d1d5db !important;
+            }
+            .history-card, .quote-product-card {
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
         }
     </style>
@@ -95,7 +112,7 @@
                     <div class="history-info">
                         <h5>Quotations</h5>
                         <h4>Enquiry Sent</h4>
-                        <p>Oct 12, 2023 • 10:30 AM</p>
+                        <p>Oct 12, 2023 â€¢ 10:30 AM</p>
                     </div>
                 </div>
             </div>
@@ -104,6 +121,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -157,7 +175,7 @@
                     const finalProdImg = eq.product_image || productImg || '';
                     if (imgEl && finalProdImg) {
                         imgEl.className = 'quote-card-img';
-                        imgEl.style.cssText = `width: 80px; height: 80px; background-image: url('${FlorraAPI.getImageUrl(finalProdImg)}'); background-size: cover; background-position: center; border-radius: 8px;`;
+                        imgEl.style.cssText = `width: 84px; height: 84px; background-image: url('${FlorraAPI.getImageUrl(finalProdImg)}'); background-size: cover; background-position: center; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color);`;
                         imgEl.innerHTML = '';
                     }
 
@@ -202,8 +220,8 @@
                         const areaNum = parseFloat(String(area || '').replace(/[^0-9.]/g, '')) || 0;
                         const priceNum = parseFloat(String(eq.quotation_price || '').replace(/[^0-9.]/g, '')) || 0;
                         const totalVal = (areaNum > 0 && priceNum > 0)
-                            ? `₹${(areaNum * priceNum).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
-                            : (eq.quotation_price ? `₹${eq.quotation_price}` : '—');
+                            ? `â‚¹${(areaNum * priceNum).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                            : (eq.quotation_price ? `â‚¹${eq.quotation_price}` : 'â€”');
 
                         adminCard.innerHTML = `
                             <div class="admin-profile">
@@ -216,15 +234,15 @@
 
                             <div class="price-row">
                                 <span class="price-label">Price per sq.ft</span>
-                                <span class="price-val">${eq.quotation_price ? `₹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : '—'}</span>
+                                <span class="price-val">${eq.quotation_price ? `â‚¹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : 'â€”'}</span>
                             </div>
                             <div class="price-row">
                                 <span class="price-label">Quantity</span>
-                                <span class="price-val">${eq.quotation_boxes ? `${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : '—'}${area ? ` (${FlorraAPI.escapeHtml(area)})` : ''}</span>
+                                <span class="price-val">${eq.quotation_boxes ? `${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : 'â€”'}${area ? ` (${FlorraAPI.escapeHtml(area)})` : ''}</span>
                             </div>
                             <div class="price-row">
                                 <span class="price-label">Est. Delivery</span>
-                                <span class="price-val success-text">${FlorraAPI.escapeHtml(eq.quotation_delivery_time || '—')}</span>
+                                <span class="price-val success-text">${FlorraAPI.escapeHtml(eq.quotation_delivery_time || 'â€”')}</span>
                             </div>
 
                             <div class="total-row">

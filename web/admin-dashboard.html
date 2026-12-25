@@ -674,24 +674,22 @@
             position: relative;
             overflow: hidden;
             animation: dashFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
             will-change: transform, opacity;
         }
-        .kpi-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+        .kpi-card:hover {
+            transform: translate3d(0, -6px, 0);
+            box-shadow: 0 18px 34px rgba(15, 23, 42, 0.11);
+            border-color: rgba(148, 163, 184, 0.45);
         }
-        .kpi-grid .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, #4f46e5, #818cf8); }
-        .kpi-grid .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
-        .kpi-grid .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
-        .kpi-grid .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, #16a34a, #4ade80); }
-        .kpi-card:hover::before {
-            opacity: 1;
+        .kpi-card:active {
+            transform: translate3d(0, -2px, 0) scale(0.99);
+        }
+        .kpi-card .kpi-icon {
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .kpi-card:hover .kpi-icon {
+            transform: scale(1.1) translate3d(0, -2px, 0);
         }
         .kpi-grid .kpi-card:nth-child(1) { animation-delay: 0.12s; }
         .kpi-grid .kpi-card:nth-child(2) { animation-delay: 0.20s; }
@@ -712,6 +710,11 @@
         /* Analytics Panels & Charts */
         .analytics-row .panel {
             animation: dashFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .analytics-row .panel:hover {
+            transform: translate3d(0, -4px, 0);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
         }
         .analytics-row .panel:nth-child(1) { animation-delay: 0.38s; }
         .analytics-row .panel:nth-child(2) { animation-delay: 0.46s; }
@@ -721,14 +724,20 @@
             max-width: 68px;
             background: linear-gradient(180deg, #4f46e5 0%, #6366f1 55%, #818cf8 100%);
             border-radius: 10px 10px 4px 4px;
-            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+            box-shadow: none;
             transform-origin: bottom center;
             animation: dashBarRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
-            transition: height 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease, transform 0.25s ease;
+            transition: height 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
         }
         .bar-col:hover .bar-fill {
-            filter: brightness(1.12);
-            transform: scaleY(1.03);
+            transform: scaleY(1.04) scaleX(1.04);
+            opacity: 0.92;
+        }
+        .bar-col:hover .bar-val {
+            transform: translate3d(0, -3px, 0);
+        }
+        .bar-val {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .progress-fill {
             transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
@@ -746,12 +755,41 @@
         .collections-strip .collection-tile-card:nth-child(5) { animation-delay: 0.68s; }
         .collections-strip .collection-tile-card:nth-child(6) { animation-delay: 0.75s; }
 
-        .quick-grid .quick-card {
-            animation: dashFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+        .quick-grid .quick-tile {
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s ease, background-color 0.25s ease;
         }
-        .quick-grid .quick-card:hover {
-            transform: translate3d(0, -4px, 0);
+        .quick-grid .quick-tile:hover {
+            transform: translate3d(0, -5px, 0);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+        }
+        .quick-grid .quick-tile i {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .quick-grid .quick-tile:hover i {
+            transform: scale(1.14) translate3d(0, -2px, 0);
+        }
+        .activity-item {
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+        }
+        .activity-item:hover {
+            transform: translate3d(5px, 0, 0);
+        }
+        .panel-link {
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+            display: inline-block;
+        }
+        .panel-link:hover {
+            transform: translate3d(4px, 0, 0);
+        }
+        .dash-hero-banner {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+        }
+        .dash-hero-banner:hover {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 22px 44px rgba(15, 23, 42, 0.16);
+        }
+        .live-dot {
+            animation: none !important;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -767,6 +805,93 @@
                 animation: none !important;
                 transition: none !important;
             }
+        }
+
+        /* Low Stock Alerts & Sidebar Warning Badge */
+        .sidebar-alert-badge {
+            margin-left: auto;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #d97706;
+            color: #fff;
+        }
+        .sidebar-alert-badge.critical {
+            background: #dc2626;
+        }
+        .low-stock-section {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .low-stock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #d97706;
+        }
+        .low-stock-list {
+            display: grid;
+            gap: 0.55rem;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .low-stock-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.55rem 0.65rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-alt);
+        }
+        .low-stock-thumb {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid var(--border-color);
+        }
+        .low-stock-meta {
+            min-width: 0;
+            flex: 1;
+        }
+        .low-stock-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .low-stock-sub {
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .restock-btn {
+            padding: 0.32rem 0.65rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border-radius: 8px;
+            background: #111827;
+            color: #fff;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .restock-btn:hover {
+            background: #d97706;
         }
     </style>
 </head>
@@ -790,7 +915,7 @@
             <nav class="sidebar-nav">
                 <a href="admin-catalog.html" class="sidebar-link"><i class="fa-solid fa-layer-group"></i> Catalog</a>
                 <a href="admin-add-product.html" class="sidebar-link"><i class="fa-solid fa-plus-circle"></i> Add Product</a>
-                <a href="admin-inventory.html" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a>
+                <a href="admin-inventory.html" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory <span class="sidebar-alert-badge" id="sidebar-low-stock-badge" style="display:none;">0</span></a>
             </nav>
 
             <div class="sidebar-section-label">Sales &amp; CRM</div>
@@ -932,7 +1057,17 @@
                             </div>
                         </div>
 
-                        <div style="margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+                        <div class="low-stock-section" id="low-stock-section">
+                            <div class="low-stock-header">
+                                <span><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i> Low Stock Alerts (&lt;20)</span>
+                                <span id="low-stock-count-tag">—</span>
+                            </div>
+                            <div class="low-stock-list" id="low-stock-list">
+                                <div style="font-size:0.82rem;color:var(--text-secondary);">Checking stock levels...</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
                             <div>
                                 <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;">EST. CONVERSION</div>
                                 <div style="font-size:1.3rem;font-weight:700;" id="kpi-conv">—</div>
@@ -1066,6 +1201,72 @@
                 }).catch(() => {});
             }
 
+            // --- Clean Mouse-Driven 3D Tilt & Magnetic Hover (No Color Glow) ---
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!prefersReduced) {
+                const bindTilt = (el, maxDeg = 5, liftPx = 5) => {
+                    let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+                    const step = () => {
+                        cx += (tx - cx) * 0.16;
+                        cy += (ty - cy) * 0.16;
+                        el.style.transform = `perspective(1000px) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg) translate3d(0, -${liftPx}px, 0)`;
+                        if (Math.abs(tx - cx) > 0.04 || Math.abs(ty - cy) > 0.04) {
+                            raf = requestAnimationFrame(step);
+                        } else {
+                            raf = null;
+                        }
+                    };
+                    el.addEventListener('mousemove', (e) => {
+                        const r = el.getBoundingClientRect();
+                        const px = (e.clientX - r.left) / r.width - 0.5;
+                        const py = (e.clientY - r.top) / r.height - 0.5;
+                        ty = px * maxDeg * 2;
+                        tx = -py * maxDeg * 2;
+                        if (!raf) raf = requestAnimationFrame(step);
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        if (raf) { cancelAnimationFrame(raf); raf = null; }
+                        tx = 0; ty = 0; cx = 0; cy = 0;
+                        el.style.transform = '';
+                    });
+                };
+
+                document.querySelectorAll('.kpi-card').forEach(el => bindTilt(el, 5, 6));
+                document.querySelectorAll('.collection-tile-card').forEach(el => bindTilt(el, 6, 5));
+                document.querySelectorAll('.quick-tile').forEach(el => bindTilt(el, 5, 5));
+                const bannerEl = document.querySelector('.dash-hero-banner');
+                if (bannerEl) bindTilt(bannerEl, 2, 3);
+
+                // Subtle magnetic pull on topbar & banner action buttons
+                document.querySelectorAll('.topbar-actions .btn, .topbar-actions .theme-toggle-btn, .topbar-actions #topbar-profile-avatar, .dash-hero-actions .btn').forEach(btn => {
+                    btn.style.transition = 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)';
+                    btn.addEventListener('mousemove', (e) => {
+                        const r = btn.getBoundingClientRect();
+                        const dx = (e.clientX - r.left - r.width / 2) * 0.18;
+                        const dy = (e.clientY - r.top - r.height / 2) * 0.18;
+                        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+                    });
+                    btn.addEventListener('mouseleave', () => {
+                        btn.style.transform = '';
+                    });
+                });
+
+                // Subtle parallax shift on collection card images
+                document.querySelectorAll('.collection-tile-card').forEach(card => {
+                    const img = card.querySelector('img');
+                    if (!img) return;
+                    card.addEventListener('mousemove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        const mx = ((e.clientX - r.left) / r.width - 0.5) * -10;
+                        const my = ((e.clientY - r.top) / r.height - 0.5) * -8;
+                        img.style.transform = `scale(1.1) translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        img.style.transform = '';
+                    });
+                });
+            }
+
             const month = now.getMonth() + 1;
             const year = now.getFullYear();
 
@@ -1137,6 +1338,56 @@
                 document.getElementById('sh-low-bar').style.width = `${Math.round((stats.low_stock / denom) * 100)}%`;
                 document.getElementById('sh-empty-bar').style.width = `${Math.round((stats.empty / denom) * 100)}%`;
 
+                // Low Stock Alerts (< 20 boxes) + Sidebar Warning Badge
+                const alertCount = (stats.low_stock || 0) + (stats.empty || 0);
+                const sidebarBadge = document.getElementById('sidebar-low-stock-badge');
+                if (sidebarBadge) {
+                    if (alertCount > 0) {
+                        sidebarBadge.textContent = String(alertCount);
+                        sidebarBadge.style.display = 'inline-flex';
+                        sidebarBadge.classList.toggle('critical', (stats.empty || 0) > 0);
+                        sidebarBadge.title = `${alertCount} tile(s) below 20 boxes`;
+                    } else {
+                        sidebarBadge.style.display = 'none';
+                    }
+                }
+
+                const lowStockItems = (inv.products || [])
+                    .filter(p => Number(p.stock || 0) < 20)
+                    .sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
+
+                const countTag = document.getElementById('low-stock-count-tag');
+                const lowStockList = document.getElementById('low-stock-list');
+                if (countTag) countTag.textContent = lowStockItems.length ? `${lowStockItems.length} item${lowStockItems.length === 1 ? '' : 's'}` : 'OK';
+                if (lowStockList) {
+                    if (lowStockItems.length === 0) {
+                        lowStockList.innerHTML = '<div style="font-size:0.84rem;color:#16a34a;font-weight:600;"><i class="fa-solid fa-circle-check" style="margin-right:4px;"></i> All tiles are well stocked (20+ boxes).</div>';
+                    } else {
+                        lowStockList.innerHTML = lowStockItems.map(p => {
+                            const qty = Number(p.stock || 0);
+                            const isEmpty = qty === 0;
+                            const badgeColor = isEmpty ? '#dc2626' : '#d97706';
+                            const label = isEmpty ? 'OUT OF STOCK' : `${qty} boxes left`;
+                            const imgUrl = FlorraAPI.getImageUrl(p.image);
+                            return `
+                                <div class="low-stock-item">
+                                    <img src="${FlorraAPI.escapeHtml(imgUrl)}" alt="${FlorraAPI.escapeHtml(p.tile_name)}" class="low-stock-thumb" loading="lazy" onerror="this.onerror=null;this.src='assets/marble.png';">
+                                    <div class="low-stock-meta">
+                                        <div class="low-stock-name">${FlorraAPI.escapeHtml(p.tile_name)}</div>
+                                        <div class="low-stock-sub" style="color:${badgeColor};">${label}</div>
+                                    </div>
+                                    <a href="admin-add-product.html?id=${p.id}" class="restock-btn">Restock</a>
+                                </div>
+                            `;
+                        }).join('');
+
+                        if (window.FlorraAPI && typeof FlorraAPI.showToast === 'function') {
+                            const prefix = (stats.empty || 0) > 0 ? `${stats.empty} out of stock, ` : '';
+                            FlorraAPI.showToast(`Stock Alert: ${prefix}${stats.low_stock || 0} low stock (<20 boxes)`, 'info');
+                        }
+                    }
+                }
+
                 // Recent Enquiries
                 const eqList = document.getElementById('recent-enquiries-list');
                 const recentEq = (enquiries || []).slice(0, 5);
@@ -1186,32 +1437,53 @@
                 if (sum && sum.insights && sum.insights.ai_insight) {
                     document.getElementById('ai-insight-line').innerHTML = `<i class="fa-solid fa-sparkles" style="color:#d97706;margin-right:4px;"></i> ${FlorraAPI.escapeHtml(sum.insights.ai_insight)}`;
                 }
-                let graph = (ana && ana.revenue_graph) ? ana.revenue_graph.map(Number) : [0, 0, 0, 0];
-                let labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-
-                // If current month has no bills yet, derive 4 chronological buckets from actual saved bills
-                if (graph.every(v => v === 0) && cachedBills.length > 0) {
-                    const sorted = [...cachedBills].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+                const computeMonthlyWeeks = (billsList) => {
                     const buckets = [0, 0, 0, 0];
-                    const chunk = Math.max(1, Math.ceil(sorted.length / 4));
-                    sorted.forEach((b, idx) => {
-                        const bi = Math.min(3, Math.floor(idx / chunk));
-                        buckets[bi] += Number(b.grand_total || 0);
+                    (billsList || []).forEach(b => {
+                        const d = b.created_at ? new Date(b.created_at) : null;
+                        const day = d && !isNaN(d.getTime()) ? d.getDate() : 1;
+                        const w = Math.min(3, Math.floor((day - 1) / 7));
+                        buckets[w] += Number(b.grand_total || 0);
                     });
-                    graph = buckets;
-                    labels = ['Q1 Batch', 'Q2 Batch', 'Q3 Batch', 'Latest'];
+                    return buckets;
+                };
+
+                const labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                let graph = (ana && Array.isArray(ana.revenue_graph) && ana.revenue_graph.length === 4)
+                    ? ana.revenue_graph.map(Number)
+                    : [0, 0, 0, 0];
+
+                // If API returned all zeros, compute real Week 1–4 from latest active month bills
+                if (graph.every(v => v === 0) && cachedBills.length > 0) {
+                    const currentMonthBills = cachedBills.filter(b => {
+                        const d = b.created_at ? new Date(b.created_at) : null;
+                        return d && (d.getMonth() + 1 === month) && (d.getFullYear() === year);
+                    });
+                    if (currentMonthBills.length > 0) {
+                        graph = computeMonthlyWeeks(currentMonthBills);
+                    } else {
+                        const sorted = [...cachedBills].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                        const latestDate = new Date(sorted[0].created_at);
+                        const lm = latestDate.getMonth();
+                        const ly = latestDate.getFullYear();
+                        const latestMonthBills = cachedBills.filter(b => {
+                            const d = new Date(b.created_at);
+                            return d.getMonth() === lm && d.getFullYear() === ly;
+                        });
+                        graph = computeMonthlyWeeks(latestMonthBills);
+                    }
                 }
 
                 renderRevBars(graph, labels);
             } catch {
                 if (cachedBills.length > 0) {
-                    const sorted = [...cachedBills].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
                     const buckets = [0, 0, 0, 0];
-                    const chunk = Math.max(1, Math.ceil(sorted.length / 4));
-                    sorted.forEach((b, idx) => {
-                        buckets[Math.min(3, Math.floor(idx / chunk))] += Number(b.grand_total || 0);
+                    cachedBills.forEach(b => {
+                        const d = b.created_at ? new Date(b.created_at) : null;
+                        const day = d && !isNaN(d.getTime()) ? d.getDate() : 1;
+                        buckets[Math.min(3, Math.floor((day - 1) / 7))] += Number(b.grand_total || 0);
                     });
-                    renderRevBars(buckets, ['Q1 Batch', 'Q2 Batch', 'Q3 Batch', 'Latest']);
+                    renderRevBars(buckets, ['Week 1', 'Week 2', 'Week 3', 'Week 4']);
                 }
                 document.getElementById('ai-insight-line').textContent = 'Connect reports data to see AI insights.';
             }

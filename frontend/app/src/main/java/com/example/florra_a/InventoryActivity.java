@@ -315,7 +315,7 @@ public class InventoryActivity extends AppCompatActivity {
     }
 
     private void updateProductStockOnServer(Product product, int newStock) {
-        final android.app.ProgressDialog progressDialog = new android.app.ProgressDialog(this);
+        final com.example.florra_a.utils.LoadingDialog progressDialog = new com.example.florra_a.utils.LoadingDialog(this);
         progressDialog.setMessage("Updating stock for " + product.getTileName() + "...");
         progressDialog.setCancelable(false);
         progressDialog.show();

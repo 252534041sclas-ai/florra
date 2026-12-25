@@ -1,6 +1,6 @@
 package com.example.florra_a;
 
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -43,7 +43,7 @@ public class LoginActivity extends AppCompatActivity {
     private boolean isAdminMode = false; // Start with Admin mode as per your requirement
 
     // Progress dialog
-    private ProgressDialog progressDialog;
+    private LoadingDialog progressDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +73,7 @@ public class LoginActivity extends AppCompatActivity {
         initViews();
 
         // Initialize progress dialog
-        progressDialog = new ProgressDialog(this);
+        progressDialog = new LoadingDialog(this);
         progressDialog.setCancelable(false);
 
         // Check if user is already logged in
@@ -217,6 +217,14 @@ public class LoginActivity extends AppCompatActivity {
                 public void onClick(View v) {
                     setAdminLoginMode();
                 }
+            });
+        }
+
+        // Long-press logo to configure dynamic server URL without rebuilding the APK
+        if (logoIcon != null) {
+            logoIcon.setOnLongClickListener(v -> {
+                RetrofitClient.showServerUrlDialog(LoginActivity.this);
+                return true;
             });
         }
 

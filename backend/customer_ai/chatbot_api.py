@@ -1,6 +1,8 @@
 import requests
 import re
 import math
+import threading
+from datetime import datetime, timezone
 from fastapi import FastAPI, UploadFile, File, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -90,6 +92,8 @@ MIN_SIMILARITY_THRESHOLD = 0.55  # Improved softer threshold for comprehensive A
 model = None
 index = None
 metadata = []
+index_lock = threading.Lock()
+last_index_reload = None
 
 # Zero-shot classification labels
 CLASSIFICATION_LABELS = [
@@ -98,21 +102,32 @@ CLASSIFICATION_LABELS = [
 ]
 classification_vecs = None
 
+def reload_index_from_disk():
+    global index, metadata, last_index_reload
+    try:
+        new_index = faiss.read_index(INDEX_FILE)
+        with open(META_FILE, "rb") as f:
+            new_metadata = pickle.load(f)
+        with index_lock:
+            index = new_index
+            metadata = new_metadata
+            last_index_reload = datetime.now(timezone.utc).isoformat()
+        print(f"Vectorstore reloaded: {new_index.ntotal} vectors ({len(new_metadata)} metadata entries).")
+        return True, new_index.ntotal
+    except Exception as e:
+        print(f"Warning: Index not found or failed to reload: {e}")
+        return False, str(e)
+
 def load_resources():
-    global model, index, metadata, classification_vecs
+    global model, classification_vecs
     if model is None:
         print(f"Loading CLIP model: {MODEL_NAME}...")
         model = SentenceTransformer(MODEL_NAME)
         classification_vecs = model.encode(CLASSIFICATION_LABELS)
-    
+
     if index is None:
         print("Loading index...")
-        try:
-            index = faiss.read_index(INDEX_FILE)
-            with open(META_FILE, "rb") as f:
-                metadata = pickle.load(f)
-        except Exception as e:
-            print(f"Warning: Index not found: {e}. Search will fail.")
+        reload_index_from_disk()
 
 # Load on startup (or lazy load)
 load_resources()
@@ -121,22 +136,26 @@ class ChatRequest(BaseModel):
     message: str
 
 def search_index(vector, k=5):
-    if index is None:
+    with index_lock:
+        current_index = index
+        current_metadata = metadata
+
+    if current_index is None:
         return []
-    
+
     # Normalize
     faiss.normalize_L2(vector)
-    
+
     # Search
-    D, I = index.search(vector, k)
-    
+    D, I = current_index.search(vector, k)
+
     results = []
     for idx_dist, idx_val in zip(D[0], I[0]):
-        if idx_val < len(metadata) and idx_val != -1:
+        if idx_val < len(current_metadata) and idx_val != -1:
             # Check if it meets the minimum similarity for "exactness"
             if idx_dist >= MIN_SIMILARITY_THRESHOLD:
-                match = metadata[idx_val]
-                prod = match["product"]
+                match = current_metadata[idx_val]
+                prod = dict(match["product"])
                 prod["similarity_score"] = float(idx_dist)
                 prod["match_type"] = match["type"]
                 results.append(prod)
@@ -552,3 +571,23 @@ async def search_image(file: UploadFile = File(...), message: str = Query(None))
     
     reply = "I've analyzed your photo! 😍 Here are the tiles that match your design perfectly. Please check them out:"
     return {"reply": reply, "products": products}
+
+@app.get("/internal/index-status")
+def index_status():
+    with index_lock:
+        total_vectors = int(index.ntotal) if index is not None else 0
+        total_metadata = len(metadata)
+        reloaded_at = last_index_reload
+    return {
+        "loaded": index is not None,
+        "total_vectors": total_vectors,
+        "total_metadata": total_metadata,
+        "last_reloaded_at": reloaded_at,
+    }
+
+@app.post("/internal/reload-index")
+def reload_index():
+    ok, info = reload_index_from_disk()
+    if ok:
+        return {"status": "reloaded", "total_vectors": int(info), "last_reloaded_at": last_index_reload}
+    return {"status": "error", "detail": str(info)}

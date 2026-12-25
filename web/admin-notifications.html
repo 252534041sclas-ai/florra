@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -42,7 +42,7 @@
                 <div>
                     <label class="form-label" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;display:block;">Select Product (Optional)</label>
                     <select id="n-product" class="form-control">
-                        <option value="">— General Broadcast (No specific product) —</option>
+                        <option value="">â€” General Broadcast (No specific product) â€”</option>
                     </select>
                 </div>
                 <div id="n-product-preview" style="display:none;align-items:center;gap:0.9rem;padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg-alt);border:1px solid var(--border-color);">
@@ -62,6 +62,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -81,8 +82,8 @@
                     const data = await FlorraAPI.apiFetch('/api/admin/products/');
                     allProducts = Array.isArray(data) ? data : (data.results || []);
                     allProducts.sort((a, b) => String(a.tile_name || '').localeCompare(String(b.tile_name || '')));
-                    prodSelect.innerHTML = `<option value="">— General Broadcast (No specific product) —</option>` +
-                        allProducts.map(p => `<option value="${p.id}">${FlorraAPI.escapeHtml(p.tile_name)} (${FlorraAPI.escapeHtml(p.category || 'Tile')} • ₹${FlorraAPI.escapeHtml(p.price)})</option>`).join('');
+                    prodSelect.innerHTML = `<option value="">â€” General Broadcast (No specific product) â€”</option>` +
+                        allProducts.map(p => `<option value="${p.id}">${FlorraAPI.escapeHtml(p.tile_name)} (${FlorraAPI.escapeHtml(p.category || 'Tile')} â€¢ â‚¹${FlorraAPI.escapeHtml(p.price)})</option>`).join('');
                 } catch {
                     // Keep optional selector gracefully empty
                 }
@@ -97,14 +98,14 @@
                 }
                 prodImg.src = FlorraAPI.getImageUrl(p.image || '');
                 prodNameEl.textContent = p.tile_name || 'Tile';
-                prodMetaEl.textContent = `${p.category || 'Tile'} • ${p.size || ''} • ₹${p.price || 0} / sq.ft`;
+                prodMetaEl.textContent = `${p.category || 'Tile'} â€¢ ${p.size || ''} â€¢ â‚¹${p.price || 0} / sq.ft`;
                 prodPreview.style.display = 'flex';
 
                 if (!titleEl.value.trim()) {
                     titleEl.value = `Featured Tile: ${p.tile_name}`;
                 }
                 if (!msgEl.value.trim()) {
-                    msgEl.value = `Check out ${p.tile_name} (${p.size || ''} • ${p.category || ''}) now available at ₹${p.price}/sq.ft!`;
+                    msgEl.value = `Check out ${p.tile_name} (${p.size || ''} â€¢ ${p.category || ''}) now available at â‚¹${p.price}/sq.ft!`;
                 }
             }
 
@@ -124,7 +125,7 @@
                             <div class="notif-content">
                                 <h3>${FlorraAPI.escapeHtml(n.title)}</h3>
                                 <p>${FlorraAPI.escapeHtml(n.message)}</p>
-                                <span class="notif-time">${FlorraAPI.escapeHtml(n.timestamp || '')} • ${FlorraAPI.escapeHtml(n.sent_by || 'Admin')}</span>
+                                <span class="notif-time">${FlorraAPI.escapeHtml(n.timestamp || '')} â€¢ ${FlorraAPI.escapeHtml(n.sent_by || 'Admin')}</span>
                             </div>
                         </div>
                     `).join('') || '<p style="text-align:center;color:var(--text-secondary);">No notifications yet.</p>';

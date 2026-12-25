@@ -187,7 +187,8 @@ public class RespondEnquiryActivity extends AppCompatActivity {
                 .load(finalImg)
                 .placeholder(R.drawable.ti)
                 .error(R.drawable.ti)
-                .centerCrop()
+                .transform(new com.bumptech.glide.load.resource.bitmap.CenterCrop(),
+                        new com.bumptech.glide.load.resource.bitmap.RoundedCorners(28))
                 .into((ImageView) findViewById(R.id.ivProductImage));
         }
     }

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -47,6 +47,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -79,7 +80,7 @@
 
                         const quoteSummary = isResponded && (eq.quotation_price || eq.quotation_boxes || eq.quotation_delivery_time)
                             ? `<div style="margin-top:0.65rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(22,163,74,0.1);color:#15803d;font-size:0.78rem;font-weight:600;">
-                                <i class="fa-solid fa-check-double"></i> Responded${eq.quotation_price ? ` • ₹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : ''}${eq.quotation_boxes ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : ''}${eq.quotation_delivery_time ? ` • ${FlorraAPI.escapeHtml(String(eq.quotation_delivery_time))}` : ''}
+                                <i class="fa-solid fa-check-double"></i> Responded${eq.quotation_price ? ` â€¢ â‚¹${FlorraAPI.escapeHtml(String(eq.quotation_price))}` : ''}${eq.quotation_boxes ? ` â€¢ ${FlorraAPI.escapeHtml(String(eq.quotation_boxes))} Boxes` : ''}${eq.quotation_delivery_time ? ` â€¢ ${FlorraAPI.escapeHtml(String(eq.quotation_delivery_time))}` : ''}
                                </div>`
                             : '';
 
@@ -87,15 +88,15 @@
                         const prodImgUrl = rawProdImg ? FlorraAPI.getImageUrl(rawProdImg.trim(), '') : '';
                         const prodName = eq.product_name || ((eq.message || '').match(/^Product:\s*(.+)$/mi) || [])[1] || '';
                         const imgBlock = prodImgUrl
-                            ? `<img src="${FlorraAPI.escapeHtml(prodImgUrl)}" alt="${FlorraAPI.escapeHtml(prodName || 'Tile')}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);" onerror="this.style.display='none';">`
-                            : `<div class="quote-card-img quote-img-placeholder" style="width:64px;height:64px;flex-shrink:0;"><i class="fa-regular fa-image"></i></div>`;
+                            ? `<img src="${FlorraAPI.escapeHtml(prodImgUrl)}" alt="${FlorraAPI.escapeHtml(prodName || 'Tile')}" style="width:68px;height:68px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);overflow:hidden;" onerror="this.style.display='none';">`
+                            : `<div class="quote-card-img quote-img-placeholder" style="width:68px;height:68px;border-radius:14px;flex-shrink:0;"><i class="fa-regular fa-image"></i></div>`;
 
                         return `
                             <a href="admin-respond-enquiry.html?id=${eq.id}" class="quotation-card">
                                 <div class="quote-card-header">
                                     <div>
                                         <div class="quote-id">${FlorraAPI.escapeHtml(eq.customer_name)}</div>
-                                        <div class="quote-date">${FlorraAPI.escapeHtml(eq.phone)} • ${FlorraAPI.escapeHtml(dateStr)}</div>
+                                        <div class="quote-date">${FlorraAPI.escapeHtml(eq.phone)} â€¢ ${FlorraAPI.escapeHtml(dateStr)}</div>
                                     </div>
                                     <div class="status-badge ${badgeCls}"><i class="fa-solid ${badgeIcon}"></i> ${badgeLabel}</div>
                                 </div>

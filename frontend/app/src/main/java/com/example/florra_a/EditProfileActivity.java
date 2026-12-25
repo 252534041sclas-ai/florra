@@ -11,7 +11,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 import android.content.SharedPreferences;
-import android.app.ProgressDialog;
+import com.example.florra_a.utils.LoadingDialog;
 import com.example.florra_a.models.UpdateProfileRequest;
 import com.example.florra_a.models.AuthResponse;
 import com.example.florra_a.network.RetrofitClient;
@@ -55,7 +55,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private Uri photoURI;
     private String currentPhotoPath;
     private Uri galleryUri;
-    private ProgressDialog progressDialog;
+    private LoadingDialog progressDialog;
 
     private EditText etFullName, etEmail, etMobile;
 
@@ -247,7 +247,7 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
 
-        progressDialog = new ProgressDialog(this);
+        progressDialog = new LoadingDialog(this);
         progressDialog.setMessage("Updating profile...");
         progressDialog.setCancelable(false);
         progressDialog.show();

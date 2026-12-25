@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,6 +9,37 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            html, body {
+                background: #fff !important;
+                color: #000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 12px !important;
+            }
+            .navbar, .florra-back-btn, #export-pdf-btn, #rep-month, #rep-year {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .account-menu-card {
+                padding: 0.9rem !important;
+                margin-bottom: 0.75rem !important;
+                box-shadow: none !important;
+                border: 1px solid #d1d5db !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar scrolled" id="navbar" data-fixed-scrolled="true">
@@ -39,10 +70,10 @@
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:2rem;">
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Total Revenue</small><h2 id="r-rev">—</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Estimated Profit</small><h2 id="r-profit" style="color:#16a34a;">—</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Confirmed Orders</small><h2 id="r-orders">—</h2></div>
-                <div class="account-menu-card" style="padding:1.3rem;"><small>Conversion Rate</small><h2 id="r-conv">—</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Total Revenue</small><h2 id="r-rev">â€”</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Estimated Profit</small><h2 id="r-profit" style="color:#16a34a;">â€”</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Confirmed Orders</small><h2 id="r-orders">â€”</h2></div>
+                <div class="account-menu-card" style="padding:1.3rem;"><small>Conversion Rate</small><h2 id="r-conv">â€”</h2></div>
             </div>
 
             <div class="account-menu-card" style="padding:1.5rem;margin-bottom:2rem;">
@@ -58,6 +89,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -78,8 +110,8 @@
                         FlorraAPI.apiFetch(`/api/admin/reports/summary/?month=${m}&year=${y}`),
                         FlorraAPI.apiFetch(`/api/admin/reports/analytics/?month=${m}&year=${y}`)
                     ]);
-                    document.getElementById('r-rev').textContent = `₹${sum.summary.total_revenue}`;
-                    document.getElementById('r-profit').textContent = `₹${sum.summary.profit}`;
+                    document.getElementById('r-rev').textContent = `â‚¹${sum.summary.total_revenue}`;
+                    document.getElementById('r-profit').textContent = `â‚¹${sum.summary.profit}`;
                     document.getElementById('r-orders').textContent = sum.summary.confirmed_orders;
                     document.getElementById('r-conv').textContent = `${sum.summary.conversion_percentage}%`;
                     document.getElementById('r-insight').textContent = sum.insights.ai_insight;
@@ -94,7 +126,7 @@
             }
 
             document.getElementById('export-pdf-btn').addEventListener('click', () => {
-                window.open(`${FlorraAPI.API_BASE_URL}/api/admin/reports/export-pdf/?year=${yearInput.value}`, '_blank');
+                window.open(`${FlorraAPI.API_BASE_URL}/api/admin/reports/export-pdf/?month=${monthSel.value}&year=${yearInput.value}`, '_blank');
             });
 
             monthSel.addEventListener('change', loadReports);

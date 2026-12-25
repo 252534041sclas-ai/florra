@@ -15,7 +15,13 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        buildConfigField("String", "DEFAULT_BASE_URL", "\"http://192.168.31.56:8001/\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

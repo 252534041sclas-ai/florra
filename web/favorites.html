@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -72,7 +72,7 @@
                         <span class="catalog-item-category">Bathroom</span>
                         <h3 class="catalog-item-title">Charcoal Rustic Slate</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">₹38 / sq.ft</span>
+                            <span class="catalog-item-price">â‚¹38 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -87,7 +87,7 @@
                         <span class="catalog-item-category">Wall Tile</span>
                         <h3 class="catalog-item-title">Carrara Elegance</h3>
                         <div class="catalog-item-footer">
-                            <span class="catalog-item-price">₹42 / sq.ft</span>
+                            <span class="catalog-item-price">â‚¹42 / sq.ft</span>
                             <a href="product-detail.html" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                         </div>
                     </div>
@@ -104,6 +104,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -138,7 +139,7 @@
                                 <h3 class="catalog-item-title">${FlorraAPI.escapeHtml(p.tile_name)}</h3>
                                 <p class="catalog-item-model" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.8rem; font-weight: 500;">${FlorraAPI.escapeHtml(p.size || '')}</p>
                                 <div class="catalog-item-footer">
-                                    <span class="catalog-item-price" style="font-weight: 600;">₹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
+                                    <span class="catalog-item-price" style="font-weight: 600;">â‚¹${FlorraAPI.escapeHtml(p.price)} / sq.ft</span>
                                     <a href="product-detail.html?id=${p.id}" class="catalog-item-action" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
                                 </div>
                             </div>

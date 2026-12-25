@@ -343,6 +343,9 @@ class EnquiryCreateView(APIView):
 
 # 🔹 UPDATE STATUS (Admin action)
 class EnquiryStatusUpdateView(APIView):
+    def put(self, request, pk):
+        return self.patch(request, pk)
+
     def patch(self, request, pk):
         try:
             enquiry = Enquiry.objects.get(pk=pk)
@@ -353,14 +356,13 @@ class EnquiryStatusUpdateView(APIView):
         reference = request.data.get('reference')
 
         if status_value:
-            enquiry.status = status_value
+            enquiry.status = str(status_value).strip().lower()
 
         if reference:
             enquiry.reference = reference
 
         enquiry.save()
-        enquiry.save()
-        return Response({"message": "Enquiry updated"})
+        return Response({"message": "Enquiry updated", "status": enquiry.status})
 
 
 class EnquiryRespondView(APIView):

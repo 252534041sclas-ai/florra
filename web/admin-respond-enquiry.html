@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -33,7 +33,7 @@
             <div class="account-menu-card" style="padding: 1.8rem; margin-bottom: 1.5rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
                     <h3 id="eq-customer" style="margin:0;">Loading...</h3>
-                    <span id="eq-status" class="pro-badge badge-outline">—</span>
+                    <span id="eq-status" class="pro-badge badge-outline">â€”</span>
                 </div>
                 <p id="eq-contact" style="color:var(--text-secondary);margin-bottom:1rem;"></p>
                 <pre id="eq-message" style="white-space:pre-wrap;font-family:inherit;background:var(--bg-alt);padding:1rem;border-radius:10px;border:1px solid var(--border-color);"></pre>
@@ -43,7 +43,7 @@
                 <h3>Send Quotation Response</h3>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
                     <div>
-                        <label class="form-label">Quotation Price (₹) *</label>
+                        <label class="form-label">Quotation Price (â‚¹) *</label>
                         <input type="text" id="q-price" class="form-control" placeholder="e.g. 14500" required>
                     </div>
                     <div>
@@ -65,6 +65,7 @@
     </main>
 
     <script src="api.js"></script>
+    <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
@@ -89,7 +90,7 @@
                     const formEl = document.getElementById('respond-form');
                     const banner = document.createElement('div');
                     banner.style.cssText = 'padding:0.75rem 1rem;border-radius:10px;background:rgba(22,163,74,0.12);color:#15803d;font-size:0.88rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;';
-                    banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> Already Responded — you can view or update your quotation below.';
+                    banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> Already Responded â€” you can view or update your quotation below.';
                     formEl.insertBefore(banner, formEl.firstChild);
                     const submitBtn = formEl.querySelector('button[type="submit"]');
                     if (submitBtn) submitBtn.textContent = 'Update Quotation Response';
@@ -97,7 +98,7 @@
                     statusEl.className = 'status-badge pending';
                     statusEl.innerHTML = `<i class="fa-solid fa-clock"></i> Pending`;
                 }
-                document.getElementById('eq-contact').textContent = `${eq.phone || ''} ${eq.customer_email ? '• ' + eq.customer_email : ''}`;
+                document.getElementById('eq-contact').textContent = `${eq.phone || ''} ${eq.customer_email ? 'â€¢ ' + eq.customer_email : ''}`;
                 document.getElementById('eq-message').textContent = eq.message || '';
 
                 // Display product image + name preview card
@@ -109,7 +110,7 @@
                     const preview = document.createElement('div');
                     preview.style.cssText = 'display:flex;align-items:center;gap:1rem;padding:0.85rem;border-radius:12px;background:var(--bg-alt);border:1px solid var(--border-color);margin-bottom:0.9rem;';
                     preview.innerHTML = `
-                        ${imgUrl ? `<img src="${FlorraAPI.escapeHtml(imgUrl)}" alt="${FlorraAPI.escapeHtml(prodName || 'Product')}" style="width:76px;height:76px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);" onerror="this.style.display='none';">` : `<div style="width:76px;height:76px;border-radius:10px;background:var(--bg-surface);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);flex-shrink:0;"><i class="fa-regular fa-image"></i></div>`}
+                        ${imgUrl ? `<img src="${FlorraAPI.escapeHtml(imgUrl)}" alt="${FlorraAPI.escapeHtml(prodName || 'Product')}" style="width:80px;height:80px;border-radius:16px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);overflow:hidden;" onerror="this.style.display='none';">` : `<div style="width:80px;height:80px;border-radius:16px;background:var(--bg-surface);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);flex-shrink:0;"><i class="fa-regular fa-image"></i></div>`}
                         <div>
                             <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary);font-weight:700;">Requested Tile</div>
                             <div style="font-size:1.05rem;font-weight:700;margin-top:0.15rem;">${FlorraAPI.escapeHtml((prodName || 'Custom Tile Enquiry').trim())}</div>

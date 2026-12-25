@@ -303,4 +303,29 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(typeLoop, 900);
         }
     }
+
+    // --- Live Unread Notification Bell Count ---
+    const bellBadges = document.querySelectorAll('.notification-badge');
+    if (bellBadges.length > 0 && isLoggedIn && window.FlorraAPI) {
+        const userRole = (localStorage.getItem('florra_admin_role') || '').toLowerCase();
+        const isAdminUser = Boolean(userRole) || (FlorraAPI.getUser() && FlorraAPI.getUser().user_type === 'admin');
+        const endpoint = isAdminUser ? '/api/admin/notifications/' : '/api/customer/notifications/';
+        FlorraAPI.apiFetch(endpoint).then(data => {
+            const list = Array.isArray(data) ? data : [];
+            const unread = isAdminUser
+                ? list.length
+                : list.filter(n => !n.is_read).length;
+            bellBadges.forEach(badge => {
+                if (unread > 0) {
+                    badge.textContent = unread > 99 ? '99+' : String(unread);
+                    badge.classList.add('has-count');
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.textContent = '';
+                    badge.classList.remove('has-count');
+                    badge.style.display = 'none';
+                }
+            });
+        }).catch(() => {});
+    }
 });
