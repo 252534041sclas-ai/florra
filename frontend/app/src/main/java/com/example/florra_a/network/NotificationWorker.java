@@ -28,26 +28,27 @@ public class NotificationWorker extends Worker {
 
             if (response.isSuccessful() && response.body() != null) {
                 List<Notification> notifications = response.body();
-                SharedPreferences prefs = getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                int lastId = prefs.getInt(KEY_LAST_NOTIF_ID, -1);
-                int maxId = lastId;
+                if (!notifications.isEmpty()) {
+                    // Assuming the first item is the latest (API usually returns descending)
+                    Notification latest = notifications.get(0);
+                    
+                    SharedPreferences prefs = getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                    int lastId = prefs.getInt(KEY_LAST_NOTIF_ID, -1);
 
-                for (Notification notif : notifications) {
-                    if (notif.getId() > lastId) {
-                        // Show notification for each new one found
+                    if (latest.getId() > lastId) {
+                        // We have a new notification!
                         NotificationHelper.showNotification(
                             getApplicationContext(), 
-                            notif.getTitle(), 
-                            notif.getMessage()
+                            latest.getTitle(), 
+                            latest.getMessage()
                         );
-                        if (notif.getId() > maxId) maxId = notif.getId();
+
+                        // Save the new ID
+                        prefs.edit().putInt(KEY_LAST_NOTIF_ID, latest.getId()).apply();
                     }
                 }
-
-                if (maxId > lastId) {
-                    prefs.edit().putInt(KEY_LAST_NOTIF_ID, maxId).apply();
-                }
-            }          return Result.success();
+            }
+            return Result.success();
         } catch (Exception e) {
             e.printStackTrace();
             return Result.retry();

@@ -117,11 +117,13 @@ async function runLiveAppiumChecks() {
           platformName: 'Android',
           'appium:automationName': 'UiAutomator2',
           'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
+          ...(process.env.ANDROID_UDID ? { 'appium:udid': process.env.ANDROID_UDID } : {}),
           'appium:appPackage': 'com.example.florra_a',
           'appium:appActivity': '.SplashActivity',
           'appium:appWaitActivity': '*',
           'appium:appWaitDuration': 30000,
           'appium:autoGrantPermissions': true,
+          'appium:ignoreHiddenApiPolicyError': true,
           ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
         }
       }

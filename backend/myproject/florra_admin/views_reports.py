@@ -41,16 +41,16 @@ class MonthlySalesSummaryView(APIView):
         
         # Profit Calculation
         # We need to iterate over bill items to get cost vs price
-        total_cost = 0.0
+        total_cost = 0
         for bill in bills:
             for item in bill.items.all():
                 # Try to find product cost
                 product = Product.objects.filter(tile_name=item.item_name).first()
-                if product and product.cost_price is not None:
-                    total_cost += (float(product.cost_price) * item.quantity)
+                if product:
+                    total_cost += (product.cost_price * item.quantity)
                 else:
                     # Fallback to 70% of price as cost if product not found
-                    total_cost += (float(item.rate or 0) * item.quantity * 0.7)
+                    total_cost += (item.rate * item.quantity * 0.7)
         
         profit = float(total_revenue) - float(total_cost)
         
@@ -158,85 +158,53 @@ class CustomerReportView(APIView):
 
 class ExportReportPDFView(APIView):
     def get(self, request):
-        try:
-            month = int(request.GET.get('month', timezone.now().month))
-            year = int(request.GET.get('year', timezone.now().year))
-        except (ValueError, TypeError):
-            return Response({"error": "Invalid month or year parameters"}, status=400)
+        month = int(request.GET.get('month', timezone.now().month))
+        year = int(request.GET.get('year', timezone.now().year))
         
         buffer = io.BytesIO()
-        # Tight A4 margins so the complete monthly summary + top orders always fit on 1 page
-        doc = SimpleDocTemplate(
-            buffer,
-            pagesize=A4,
-            topMargin=24,
-            bottomMargin=24,
-            leftMargin=32,
-            rightMargin=32,
-        )
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle(
-            'CompactTitle',
-            parent=styles['Title'],
-            fontSize=16,
-            leading=20,
-            spaceAfter=6,
-        )
-        heading_style = ParagraphStyle(
-            'CompactHeading',
-            parent=styles['Heading2'],
-            fontSize=12,
-            leading=15,
-            spaceBefore=8,
-            spaceAfter=6,
-        )
         elements = []
 
         # Title
         month_name = datetime(year, month, 1).strftime('%B')
-        elements.append(Paragraph(f"Florra Sales Report - {month_name} {year}", title_style))
-        elements.append(Spacer(1, 8))
+        elements.append(Paragraph(f"Florra Sales Report - {month_name} {year}", styles['Title']))
+        elements.append(Spacer(1, 12))
 
         # Summary Table
         bills = Bill.objects.filter(created_at__month=month, created_at__year=year)
         total_rev = bills.aggregate(Sum('grand_total'))['grand_total__sum'] or 0
-
+        
         data = [
             ["Metric", "Value"],
             ["Total Revenue", f"Rs. {total_rev}"],
             ["Total Orders", str(bills.count())],
             ["Total Enquiries", str(Enquiry.objects.filter(created_at__month=month, created_at__year=year).count())]
         ]
-
-        t = Table(data, colWidths=[240, 240])
+        
+        t = Table(data, colWidths=[200, 200])
         t.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
             ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-            ('GRID', (0, 0), (-1, -1), 0.75, colors.black)
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         elements.append(t)
-        elements.append(Spacer(1, 14))
+        elements.append(Spacer(1, 24))
 
-        # Recent Orders (capped to top 10 with compact padding to stay on 1 page)
-        elements.append(Paragraph("Top Orders", heading_style))
+        # Recent Orders
+        elements.append(Paragraph("Top Orders", styles['Heading2']))
         order_data = [["Bill No", "Customer", "Amount", "Status"]]
         for bill in bills.order_by('-grand_total')[:10]:
             order_data.append([bill.bill_no, bill.customer_name, str(bill.grand_total), bill.status])
-
-        ot = Table(order_data, colWidths=[110, 190, 100, 80])
+        
+        ot = Table(order_data, colWidths=[100, 150, 100, 100])
         ot.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8.5),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
         ]))
         elements.append(ot)
