@@ -9,6 +9,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { writeXlsx } = require('./lib/xlsx-writer');
 
 const ARTIFACTS_ROOT = path.join(__dirname, 'artifacts');
 const MASTER_DIR = path.join(ARTIFACTS_ROOT, 'master');
@@ -58,7 +59,7 @@ function loadSuite(dirName, fallbackLabel) {
   }
 }
 
-function main() {
+async function main() {
   const suites = [
     loadSuite('android', 'Mobile Application Testing'),
     loadSuite('web', 'Website Testing'),
@@ -182,7 +183,49 @@ function main() {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n', 'utf8');
   }
 
+  // Export multi-sheet Excel workbook (.xlsx) with Summary + all 4 test case sheets
+  const summaryRows = [
+    ['Metric', 'Value'],
+    ['Total Unique Designed', totals.total],
+    ['Executed', totals.executed],
+    ['Passed', totals.passed],
+    ['Failed', totals.failed],
+    ['Blocked', totals.blocked],
+    ['Not Executed', totals.notExecuted],
+    ['Pass Rate', `${passRate}%`],
+    ['Live Appium Status', androidSuite?.liveAppiumStatus || 'N/A'],
+    [],
+    ['Suite', 'Total', 'Executed', 'Passed', 'Failed', 'Blocked', 'Not Executed'],
+    ...suites.map((s) => [
+      s.label,
+      Number(s.total || 0),
+      Number(s.executed || 0),
+      Number(s.passed || 0),
+      Number(s.failed || 0),
+      Number(s.blocked || 0),
+      Number(s.notExecuted || 0)
+    ])
+  ];
+
+  const xlsxSheets = [
+    { name: 'Summary', rows: summaryRows, colWidths: [32, 16, 12, 12, 12, 12, 14] },
+    ...suites.map((s) => ({
+      name: s.label,
+      rows: [
+        ['ID', 'Suite', 'Category', 'Test Case', 'Status', 'Detail'],
+        ...(s.results || []).map((r) => [r.id, r.suite, r.category, r.name, r.status, r.detail || ''])
+      ],
+      colWidths: [16, 26, 20, 48, 12, 42]
+    }))
+  ];
+
+  const xlsxPath = path.join(MASTER_DIR, 'Florra_Master_Test_Report.xlsx');
+  await writeXlsx(xlsxPath, xlsxSheets);
   console.log(markdown);
+  console.log('Saved Excel workbook ->', xlsxPath);
 }
 
-main();
+main().catch((err) => {
+  console.error('Master report failed:', err);
+  process.exit(1);
+});
