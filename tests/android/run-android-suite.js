@@ -101,7 +101,9 @@ async function runLiveAppiumChecks() {
           'appium:automationName': 'UiAutomator2',
           'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
           'appium:appPackage': 'com.example.florra_a',
-          'appium:appActivity': '.LoginActivity',
+          'appium:appActivity': '.SplashActivity',
+          'appium:appWaitActivity': '*',
+          'appium:appWaitDuration': 30000,
           'appium:autoGrantPermissions': true,
           ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
         }
@@ -110,19 +112,21 @@ async function runLiveAppiumChecks() {
     sessionId = session?.sessionId;
     if (!sessionId) throw new Error('No sessionId returned from Appium');
   } catch (err) {
-    liveAppiumStatus = `skipped (session unavailable: ${err.message})`;
-    console.log(`[Mobile Application Testing] Live Appium: ${liveAppiumStatus}`);
+    liveAppiumStatus = `failed (session unavailable: ${err.message})`;
+    console.error(`[Mobile Application Testing] Live Appium ERROR: ${err.message}`);
+    reporter.fail('Appium Live', 'Appium: Start live session on Android emulator/device', err.message);
     return;
   }
 
   liveAppiumStatus = 'executed live on Android emulator/device';
 
   try {
-    await new Promise((r) => setTimeout(r, 2000));
+    // Wait for SplashActivity's 3-second delay to transition to LoginActivity
+    await new Promise((r) => setTimeout(r, 5000));
     const activity = await wd('GET', `/session/${sessionId}/appium/device/current_activity`).catch(() => '');
-    reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches LoginActivity', `activity=${activity}`);
+    reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches via SplashActivity', `activity=${activity}`);
 
-    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 15000);
+    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 20000);
     reporter.record(Boolean(btnCust), 'Appium Live', 'Appium: Customer login tab visible');
 
     const btnAdmin = await findElementById(sessionId, 'com.example.florra_a:id/btnAdminLogin', 10000);
