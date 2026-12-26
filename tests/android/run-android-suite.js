@@ -58,22 +58,39 @@ async function wd(method, endpoint, body) {
   return data.value;
 }
 
-async function findElementById(sessionId, resourceId, timeoutMs = 10000) {
+async function findElementById(sessionId, resourceId, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try {
-      const val = await wd('POST', `/session/${sessionId}/element`, {
-        using: 'id',
-        value: resourceId
-      });
-      const eid = val?.ELEMENT || val?.['element-6066-11e4-a52e-4f735466cecf'];
-      if (eid) return eid;
-    } catch {
-      // retry until timeout
+    for (const strategy of [
+      { using: 'id', value: resourceId },
+      { using: '-android uiautomator', value: `new UiSelector().resourceId("${resourceId}")` }
+    ]) {
+      try {
+        const val = await wd('POST', `/session/${sessionId}/element`, strategy);
+        const eid = val?.ELEMENT || val?.['element-6066-11e4-a52e-4f735466cecf'];
+        if (eid) return eid;
+      } catch {
+        // retry until timeout
+      }
     }
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 700));
   }
   return null;
+}
+
+async function waitForActivity(sessionId, targetName, timeoutMs = 45000) {
+  const deadline = Date.now() + timeoutMs;
+  let last = '';
+  while (Date.now() < deadline) {
+    try {
+      last = (await wd('GET', `/session/${sessionId}/appium/device/current_activity`)) || '';
+      if (last.includes(targetName)) return last;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return last;
 }
 
 let liveAppiumStatus = 'skipped (no emulator/device attached)';
@@ -121,15 +138,14 @@ async function runLiveAppiumChecks() {
   liveAppiumStatus = 'executed live on Android emulator/device';
 
   try {
-    // Wait for SplashActivity's 3-second delay to transition to LoginActivity
-    await new Promise((r) => setTimeout(r, 5000));
-    const activity = await wd('GET', `/session/${sessionId}/appium/device/current_activity`).catch(() => '');
+    // Wait until SplashActivity finishes its 3s delay + WorkManager init and opens LoginActivity
+    const activity = await waitForActivity(sessionId, 'LoginActivity', 45000);
     reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches via SplashActivity', `activity=${activity}`);
 
-    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 20000);
+    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 25000);
     reporter.record(Boolean(btnCust), 'Appium Live', 'Appium: Customer login tab visible');
 
-    const btnAdmin = await findElementById(sessionId, 'com.example.florra_a:id/btnAdminLogin', 10000);
+    const btnAdmin = await findElementById(sessionId, 'com.example.florra_a:id/btnAdminLogin', 15000);
     reporter.record(Boolean(btnAdmin), 'Appium Live', 'Appium: Admin login tab visible');
 
     if (btnAdmin) {

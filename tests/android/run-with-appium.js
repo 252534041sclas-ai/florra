@@ -42,7 +42,8 @@ async function main() {
   }
 
   console.log(`Starting Appium on ${APPIUM_HOST}:${APPIUM_PORT}...`);
-  const appium = spawn('appium', ['--address', APPIUM_HOST, '--port', String(APPIUM_PORT)], {
+  const appiumCmd = process.platform === 'win32' ? 'appium.cmd' : 'appium';
+  const appium = spawn(appiumCmd, ['--address', APPIUM_HOST, '--port', String(APPIUM_PORT)], {
     stdio: ['ignore', 'pipe', 'pipe'],
     shell: process.platform === 'win32'
   });
@@ -70,7 +71,11 @@ async function main() {
     });
   } finally {
     try {
-      appium.kill('SIGTERM');
+      if (process.platform === 'win32' && appium.pid) {
+        execSync(`taskkill /T /F /PID ${appium.pid}`, { stdio: 'ignore' });
+      } else {
+        appium.kill('SIGTERM');
+      }
     } catch {
       // ignore
     }
