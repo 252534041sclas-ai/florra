@@ -161,12 +161,12 @@ jobs:
         continue-on-error: true
         with:
           api-level: 29
-          target: google_apis
+          target: default
           arch: x86_64
-          profile: pixel_4
+          profile: pixel
           disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 2048
+          emulator-boot-timeout: 900
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 1536
           script: |
             adb devices
             nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
