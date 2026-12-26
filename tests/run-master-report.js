@@ -80,6 +80,11 @@ function main() {
 
   const passRate = totals.executed > 0 ? ((totals.passed / totals.executed) * 100).toFixed(1) : '0.0';
 
+  const androidSuite = suites[0];
+  const liveNote = androidSuite && androidSuite.liveAppiumStatus
+    ? `Live Appium emulator status: ${androidSuite.liveAppiumStatus}.`
+    : 'Job summary generated at run-time';
+
   const markdown = [
     '## Florra — Master Test Report',
     '',
@@ -102,7 +107,7 @@ function main() {
         `| ${s.label} | ${s.total || 0} | ${s.executed || 0} | ${s.passed || 0} | ${s.failed || 0} | ${s.blocked || 0} | ${s.notExecuted || 0} |`
     ),
     '',
-    '_Job summary generated at run-time from actual executed test results._',
+    `_${liveNote}_`,
     ''
   ].join('\n');
 

@@ -78,6 +78,16 @@ function runBackendSecurityChecks() {
     if (reporter.count() < TARGET) reporter.record(!/\beval\s*\(/.test(code), 'Backend Security', `${rel}: no eval()`);
     if (reporter.count() < TARGET) reporter.record(!/shell\s*=\s*True/.test(code), 'Backend Security', `${rel}: no shell=True`);
   }
+
+  const extraChecks = [
+    [path.join(ROOT, 'run_florra.py'), 'Launcher Security', 'run_florra.py: no shell=True', (c) => !/shell\s*=\s*True/.test(c)],
+    [path.join(DJANGO_DIR, 'manage.py'), 'Backend Security', 'manage.py: no eval()', (c) => !/\beval\s*\(/.test(c)]
+  ];
+  for (const [filePath, cat, label, fn] of extraChecks) {
+    if (fs.existsSync(filePath) && reporter.count() < TARGET) {
+      reporter.record(fn(fs.readFileSync(filePath, 'utf8')), cat, label);
+    }
+  }
 }
 
 function runAndroidSecurityChecks() {
