@@ -1,13 +1,12 @@
 /**
- * Florra — Mobile Application Testing Suite (Appium + Android Contract Checks)
- * Runs live Appium UiAutomator2 checks on com.example.florra_a when an Appium server
- * is reachable (emulator/device), plus real static verification of Android layouts,
- * Java activities/adapters, Manifest, and Gradle build config (total 400 checks).
+ * Florra — Mobile Application Testing Suite (Appium W3C WebDriver + Android Contract Checks)
+ * Talks directly to Appium 2.x/3.x via standard W3C WebDriver HTTP (zero webdriverio bloat/CVEs).
+ * Runs live Appium UiAutomator2 checks when an Appium server + device/emulator are available,
+ * plus real static verification of Android layouts, Java sources, Manifest, and Gradle config.
  */
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { remote } = require('webdriverio');
 const { createSuiteReporter } = require('../lib/reporter');
 
 const TARGET = 400;
@@ -19,6 +18,7 @@ const MANIFEST_PATH = path.join(MAIN_DIR, 'AndroidManifest.xml');
 const GRADLE_PATH = path.join(ANDROID_ROOT, 'app', 'build.gradle.kts');
 const APPIUM_HOST = process.env.APPIUM_HOST || '127.0.0.1';
 const APPIUM_PORT = Number(process.env.APPIUM_PORT || 4723);
+const APPIUM_BASE = `http://${APPIUM_HOST}:${APPIUM_PORT}`;
 
 const reporter = createSuiteReporter('android', 'Mobile Application Testing', TARGET);
 
@@ -42,6 +42,38 @@ function isAppiumReachable() {
     req.on('error', () => resolve(false));
     req.on('timeout', () => { req.destroy(); resolve(false); });
   });
+}
+
+async function wd(method, endpoint, body) {
+  const res = await fetch(`${APPIUM_BASE}${endpoint}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data?.value?.message || data?.value?.error || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data.value;
+}
+
+async function findElementById(sessionId, resourceId, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const val = await wd('POST', `/session/${sessionId}/element`, {
+        using: 'id',
+        value: resourceId
+      });
+      const eid = val?.ELEMENT || val?.['element-6066-11e4-a52e-4f735466cecf'];
+      if (eid) return eid;
+    } catch {
+      // retry until timeout
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return null;
 }
 
 async function runLiveAppiumChecks() {
@@ -70,70 +102,68 @@ async function runLiveAppiumChecks() {
 
   const defaultApk = path.join(ANDROID_ROOT, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
   const apkPath = process.env.APK_PATH ? path.resolve(process.env.APK_PATH) : defaultApk;
-  let driver;
+
+  let sessionId = null;
   try {
-    driver = await remote({
-      hostname: APPIUM_HOST,
-      port: APPIUM_PORT,
-      path: '/',
-      connectionRetryCount: 1,
+    const session = await wd('POST', '/session', {
       capabilities: {
-        platformName: 'Android',
-        'appium:automationName': 'UiAutomator2',
-        'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
-        'appium:appPackage': 'com.example.florra_a',
-        'appium:appActivity': '.LoginActivity',
-        'appium:autoGrantPermissions': true,
-        ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
+        alwaysMatch: {
+          platformName: 'Android',
+          'appium:automationName': 'UiAutomator2',
+          'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
+          'appium:appPackage': 'com.example.florra_a',
+          'appium:appActivity': '.LoginActivity',
+          'appium:autoGrantPermissions': true,
+          ...(fs.existsSync(apkPath) ? { 'appium:app': apkPath } : {})
+        }
       }
     });
+    sessionId = session?.sessionId;
+    if (!sessionId) throw new Error('No sessionId returned from Appium');
   } catch (err) {
-    // Appium server may be reachable without a booted emulator/device attached
     blockAllLive(`Appium session unavailable: ${err.message}`);
     return;
   }
 
   try {
-    await driver.pause(2000);
-    const activity = await driver.getCurrentActivity();
+    await new Promise((r) => setTimeout(r, 2000));
+    const activity = await wd('GET', `/session/${sessionId}/appium/device/current_activity`).catch(() => '');
     reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches LoginActivity', `activity=${activity}`);
 
-    const btnCust = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/btnCustomerLogin")');
-    await btnCust.waitForExist({ timeout: 15000 }).catch(() => {});
-    reporter.record(await btnCust.isExisting(), 'Appium Live', 'Appium: Customer login tab visible');
+    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 15000);
+    reporter.record(Boolean(btnCust), 'Appium Live', 'Appium: Customer login tab visible');
 
-    const btnAdmin = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/btnAdminLogin")');
-    await btnAdmin.waitForExist({ timeout: 10000 }).catch(() => {});
-    reporter.record(await btnAdmin.isExisting(), 'Appium Live', 'Appium: Admin login tab visible');
+    const btnAdmin = await findElementById(sessionId, 'com.example.florra_a:id/btnAdminLogin', 10000);
+    reporter.record(Boolean(btnAdmin), 'Appium Live', 'Appium: Admin login tab visible');
 
-    if (await btnAdmin.isExisting()) {
-      await btnAdmin.click();
-      const adminEmail = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/edtAdminEmail")');
-      await adminEmail.waitForDisplayed({ timeout: 10000 }).catch(() => {});
-      reporter.record(await adminEmail.isDisplayed(), 'Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail');
+    if (btnAdmin) {
+      await wd('POST', `/session/${sessionId}/element/${btnAdmin}/click`, {});
+      const adminEmail = await findElementById(sessionId, 'com.example.florra_a:id/edtAdminEmail', 10000);
+      const displayed = adminEmail ? await wd('GET', `/session/${sessionId}/element/${adminEmail}/displayed`).catch(() => false) : false;
+      reporter.record(Boolean(displayed), 'Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail');
     } else {
       reporter.blocked('Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail', 'tab missing');
     }
 
-    if (await btnCust.isExisting()) {
-      await btnCust.click();
-      const custEmail = await driver.$('android=new UiSelector().resourceId("com.example.florra_a:id/edtCustomerEmail")');
-      await custEmail.waitForDisplayed({ timeout: 10000 }).catch(() => {});
-      reporter.record(await custEmail.isDisplayed(), 'Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail');
+    if (btnCust) {
+      await wd('POST', `/session/${sessionId}/element/${btnCust}/click`, {});
+      const custEmail = await findElementById(sessionId, 'com.example.florra_a:id/edtCustomerEmail', 10000);
+      const displayed = custEmail ? await wd('GET', `/session/${sessionId}/element/${custEmail}/displayed`).catch(() => false) : false;
+      reporter.record(Boolean(displayed), 'Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail');
     } else {
       reporter.blocked('Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail', 'tab missing');
     }
 
+    const b64 = await wd('GET', `/session/${sessionId}/screenshot`);
     const shotPath = path.join(reporter.outDir, 'login-screen.png');
-    await driver.saveScreenshot(shotPath);
+    fs.writeFileSync(shotPath, b64, 'base64');
     reporter.record(fs.existsSync(shotPath), 'Appium Live', 'Appium: Capture login screen screenshot', shotPath);
   } finally {
-    await driver.deleteSession();
+    if (sessionId) await wd('DELETE', `/session/${sessionId}`).catch(() => {});
   }
 }
 
 function runContractChecks() {
-  // 1. Gradle & Manifest checks
   const gradleText = fs.existsSync(GRADLE_PATH) ? fs.readFileSync(GRADLE_PATH, 'utf8') : '';
   reporter.record(fs.existsSync(GRADLE_PATH), 'Build Config', 'app/build.gradle.kts exists');
   reporter.record(gradleText.includes('com.example.florra_a'), 'Build Config', 'Namespace matches com.example.florra_a');
@@ -148,7 +178,6 @@ function runContractChecks() {
   reporter.record(manifestText.includes('android.permission.INTERNET'), 'Manifest', 'INTERNET permission declared');
   reporter.record(manifestText.includes('LoginActivity'), 'Manifest', 'LoginActivity declared in manifest');
 
-  // 2. Java source checks (package, no deprecated ProgressDialog, no Picasso imports, balanced braces)
   const javaFiles = walkFiles(JAVA_DIR, '.java');
   for (const jf of javaFiles) {
     if (reporter.count() >= TARGET) break;
@@ -167,7 +196,6 @@ function runContractChecks() {
     reporter.record(openB === closeB && openB > 0, 'Syntax', `${rel}: balanced braces`, `{=${openB}, }=${closeB}`);
   }
 
-  // 3. XML layout checks (encoding, valid root, xmlns:android, no duplicate closing tags)
   const xmlFiles = walkFiles(LAYOUT_DIR, '.xml');
   for (const xf of xmlFiles) {
     if (reporter.count() >= TARGET) break;
@@ -180,7 +208,6 @@ function runContractChecks() {
     reporter.record(xml.trim().endsWith('>'), 'Layout XML', `${rel}: properly terminated XML`);
   }
 
-  // 4. Key feature checks
   const staffDialog = path.join(LAYOUT_DIR, 'dialog_add_staff.xml');
   if (fs.existsSync(staffDialog) && reporter.count() < TARGET) {
     const dXml = fs.readFileSync(staffDialog, 'utf8');
