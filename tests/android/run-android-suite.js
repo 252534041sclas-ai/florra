@@ -144,34 +144,25 @@ async function runLiveAppiumChecks() {
     const activity = await waitForActivity(sessionId, 'LoginActivity', 45000);
     reporter.record(Boolean(activity), 'Appium Live', 'Appium: App launches via SplashActivity', `activity=${activity}`);
 
-    const btnCust = await findElementById(sessionId, 'com.example.florra_a:id/btnCustomerLogin', 25000);
-    reporter.record(Boolean(btnCust), 'Appium Live', 'Appium: Customer login tab visible');
+    // Unified Login screen: verify real visible elements
+    const logo = await findElementById(sessionId, 'com.example.florra_a:id/logoIcon', 20000);
+    reporter.record(Boolean(logo), 'Appium Live', 'Appium: Florra logo visible on LoginActivity');
 
-    const btnAdmin = await findElementById(sessionId, 'com.example.florra_a:id/btnAdminLogin', 15000);
-    reporter.record(Boolean(btnAdmin), 'Appium Live', 'Appium: Admin login tab visible');
+    const welcome = await findElementById(sessionId, 'com.example.florra_a:id/txtWelcomeCustomer', 10000);
+    reporter.record(Boolean(welcome), 'Appium Live', 'Appium: Welcome heading visible');
 
-    if (btnAdmin) {
-      await wd('POST', `/session/${sessionId}/element/${btnAdmin}/click`, {});
-      const adminEmail = await findElementById(sessionId, 'com.example.florra_a:id/edtAdminEmail', 10000);
-      const displayed = adminEmail ? await wd('GET', `/session/${sessionId}/element/${adminEmail}/displayed`).catch(() => false) : false;
-      reporter.record(Boolean(displayed), 'Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail');
-    } else {
-      reporter.blocked('Appium Live', 'Appium: Switch to Admin tab shows edtAdminEmail', 'tab missing');
-    }
+    const emailInput = await findElementById(sessionId, 'com.example.florra_a:id/edtCustomerEmail', 10000);
+    const passInput = await findElementById(sessionId, 'com.example.florra_a:id/edtCustomerPassword', 10000);
+    reporter.record(Boolean(emailInput && passInput), 'Appium Live', 'Appium: Email & Password inputs visible');
 
-    if (btnCust) {
-      await wd('POST', `/session/${sessionId}/element/${btnCust}/click`, {});
-      const custEmail = await findElementById(sessionId, 'com.example.florra_a:id/edtCustomerEmail', 10000);
-      const displayed = custEmail ? await wd('GET', `/session/${sessionId}/element/${custEmail}/displayed`).catch(() => false) : false;
-      reporter.record(Boolean(displayed), 'Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail');
-    } else {
-      reporter.blocked('Appium Live', 'Appium: Switch to Customer tab shows edtCustomerEmail', 'tab missing');
-    }
+    const loginBtn = await findElementById(sessionId, 'com.example.florra_a:id/btnLogin', 10000);
+    reporter.record(Boolean(loginBtn), 'Appium Live', 'Appium: Log in button visible');
 
+    const createBtn = await findElementById(sessionId, 'com.example.florra_a:id/btnCreateAccount', 10000);
     const b64 = await wd('GET', `/session/${sessionId}/screenshot`);
     const shotPath = path.join(reporter.outDir, 'login-screen.png');
     fs.writeFileSync(shotPath, b64, 'base64');
-    reporter.record(fs.existsSync(shotPath), 'Appium Live', 'Appium: Capture login screen screenshot', shotPath);
+    reporter.record(Boolean(createBtn && fs.existsSync(shotPath)), 'Appium Live', 'Appium: Create Account button visible & screenshot captured', shotPath);
   } finally {
     if (sessionId) await wd('DELETE', `/session/${sessionId}`).catch(() => {});
   }
